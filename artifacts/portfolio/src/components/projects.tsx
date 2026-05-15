@@ -105,7 +105,7 @@ function ProjectCard({ project, index }: { project: any; index: number }) {
           </div>
         </CardContent>
 
-        <CardFooter className="flex gap-4">
+        <CardFooter className="flex flex-wrap gap-3">
           <Button variant="default" asChild>
             <a href={project.link} target="_blank" rel="noopener noreferrer">
               <ExternalLink className="mr-2 h-4 w-4" />

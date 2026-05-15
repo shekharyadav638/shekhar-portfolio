@@ -55,12 +55,12 @@ function EducationCard({ education, index }: { education: any; index: number }) 
       transition={{ duration: 0.5, delay: index * 0.2 }}
     >
       <Card className="bg-zinc-800/50 border-zinc-700 backdrop-blur-sm h-full">
-        <CardHeader className="flex flex-row items-start space-x-4 pb-2">
+        <CardHeader className="flex flex-row items-start gap-4 pb-2">
           <div className="bg-gradient-to-br from-indigo-500 to-purple-600 p-3 rounded-xl">
             <Icon className="h-6 w-6 text-white" />
           </div>
-          <div className="space-y-1">
-            <CardTitle className="text-xl text-white">{education.institution}</CardTitle>
+          <div className="space-y-1 min-w-0 flex-1">
+            <CardTitle className="text-lg sm:text-xl text-white break-words">{education.institution}</CardTitle>
           </div>
         </CardHeader>
         <CardContent>

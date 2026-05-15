@@ -79,13 +79,13 @@ export function Contact() {
       >
         <div className="grid md:grid-cols-2 gap-8">
           <div className="space-y-6">
-            <div className="flex items-center space-x-4">
-              <div className="p-3 rounded-full bg-indigo-500/20">
+            <div className="flex items-center gap-4">
+              <div className="p-3 rounded-full bg-indigo-500/20 shrink-0">
                 <Mail className="h-6 w-6 text-indigo-400" />
               </div>
-              <div>
+              <div className="min-w-0 flex-1">
                 <h3 className="text-lg font-medium text-white">Email</h3>
-                <p className="text-zinc-400">
+                <p className="text-zinc-400 break-all">
                   <a href="mailto:shekharyadav638@gmail.com" className="hover:text-indigo-400 transition-colors">
                     shekharyadav638@gmail.com
                   </a>
@@ -93,11 +93,11 @@ export function Contact() {
               </div>
             </div>
 
-            <div className="flex items-center space-x-4">
-              <div className="p-3 rounded-full bg-indigo-500/20">
+            <div className="flex items-center gap-4">
+              <div className="p-3 rounded-full bg-indigo-500/20 shrink-0">
                 <Phone className="h-6 w-6 text-indigo-400" />
               </div>
-              <div>
+              <div className="min-w-0 flex-1">
                 <h3 className="text-lg font-medium text-white">Phone</h3>
                 <p className="text-zinc-400">
                   <a href="tel:+917536067974" className="hover:text-indigo-400 transition-colors">

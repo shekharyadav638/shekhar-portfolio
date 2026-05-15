@@ -59,11 +59,11 @@ function CertificationCard({ certification, index }: { certification: any; index
       transition={{ duration: 0.5, delay: index * 0.1 }}
     >
       <Card className="bg-zinc-800/50 border-zinc-700 backdrop-blur-sm hover:border-indigo-500/50 transition-colors duration-300">
-        <CardHeader className="flex flex-row items-center space-x-4">
-          <div className="bg-gradient-to-br from-indigo-500 to-purple-600 p-2 rounded-lg">
+        <CardHeader className="flex flex-row items-center gap-4">
+          <div className="bg-gradient-to-br from-indigo-500 to-purple-600 p-2 rounded-lg shrink-0">
             <FileCheck className="h-5 w-5 text-white" />
           </div>
-          <div>
+          <div className="min-w-0 flex-1">
             <CardTitle className="text-lg text-white">{certification.title}</CardTitle>
             <CardDescription className="text-zinc-400">
               {certification.issuer} • {certification.date}

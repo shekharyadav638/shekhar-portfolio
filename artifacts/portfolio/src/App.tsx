@@ -21,8 +21,8 @@ const queryClient = new QueryClient();
 function Home() {
   return (
     <main className="min-h-screen bg-gradient-to-b from-zinc-900 to-black text-white">
-      <div className="max-w-full mx-auto">
-        <Hero />
+      <Hero />
+      <div className="max-w-7xl mx-auto">
         <About />
         <Experience />
         <Education />

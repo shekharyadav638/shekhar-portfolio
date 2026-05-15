@@ -197,7 +197,7 @@ export function BeamsBackground({
                 }}
             />
 
-            <section id="hero" className="min-h-screen flex flex-col justify-center py-20 relative">
+            <section id="hero" className="min-h-screen flex flex-col justify-center py-16 sm:py-20 relative">
       <div className="absolute inset-0 bg-grid-white/[0.02] bg-[size:50px_50px]" />
       <div className="absolute inset-0 bg-gradient-to-t from-zinc-900 to-transparent [mask-image:radial-gradient(farthest-side_at_top,white,transparent)]" />
 
@@ -215,31 +215,31 @@ export function BeamsBackground({
             </Avatar>
           </div>
         </div> */}
-        <h1 className="text-4xl sm:text-6xl md:text-7xl font-extrabold tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500">
+        <h1 className="text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 px-4">
           Shekhar Yadav
         </h1>
 
-        <div className="h-16 sm:h-20">
+        <div className="min-h-[3.5rem] sm:min-h-[5rem] flex items-center justify-center px-4">
           <TypeAnimation
             sequence={["Associate Software Developer", 2000, "Frontend Developer", 2000, "Full-Stack Engineer", 2000]}
             wrapper="h2"
             speed={50}
             repeat={Number.POSITIVE_INFINITY}
-            className="text-xl sm:text-3xl font-bold text-zinc-200"
+            className="text-lg sm:text-2xl md:text-3xl font-bold text-zinc-200 text-center"
           />
         </div>
 
-        <p className="max-w-2xl mx-auto text-lg text-zinc-400">
+        <p className="max-w-2xl mx-auto text-base sm:text-lg text-zinc-400 px-4">
           Building modern web applications with Next.js, React, and Node.js
         </p>
 
-        <div className="flex gap-4 justify-center mt-8">
+        <div className="flex flex-wrap gap-3 sm:gap-4 justify-center mt-8 px-4">
           <Button variant="outline" size="lg" asChild>
             <a href="https://www.linkedin.com/in/shekharryadav/" target="_blank" rel="noopener noreferrer">
               <Linkedin className="mr-2 h-4 w-4" />
               LinkedIn
             </a>
-          </Button>   
+          </Button>
           <Button variant="outline" size="lg" asChild>
             <a href="https://github.com/" target="_blank" rel="noopener noreferrer">
               <Github className="mr-2 h-4 w-4" />

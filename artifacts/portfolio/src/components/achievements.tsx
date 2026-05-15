@@ -61,11 +61,11 @@ function AchievementCard({ achievement, index }: { achievement: any; index: numb
       className="h-full"
     >
       <Card className="bg-zinc-800/50 border-zinc-700 backdrop-blur-sm h-full hover:border-indigo-500/50 transition-colors duration-300">
-        <CardHeader className="flex flex-row items-center space-x-4 pb-2">
-          <div className="bg-gradient-to-br from-indigo-500 to-purple-600 p-3 rounded-xl">
+        <CardHeader className="flex flex-row items-center gap-4 pb-2">
+          <div className="bg-gradient-to-br from-indigo-500 to-purple-600 p-3 rounded-xl shrink-0">
             <Icon className="h-6 w-6 text-white" />
           </div>
-          <CardTitle className="text-lg text-white">{achievement.title}</CardTitle>
+          <CardTitle className="text-base sm:text-lg text-white break-words min-w-0 flex-1">{achievement.title}</CardTitle>
         </CardHeader>
         <CardContent>
           <p className="text-zinc-400">{achievement.description}</p>
