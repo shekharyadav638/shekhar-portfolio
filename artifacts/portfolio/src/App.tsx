@@ -5,17 +5,15 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { ThemeProvider } from "@/components/theme-provider";
 import NotFound from "@/pages/not-found";
 import { IDELayout } from "@/components/ide/IDELayout";
+import { ModernPortfolio } from "@/components/modern/ModernPortfolio";
 
 const queryClient = new QueryClient();
-
-function Home() {
-  return <IDELayout />;
-}
 
 function Router() {
   return (
     <Switch>
-      <Route path="/" component={Home} />
+      <Route path="/" component={IDELayout} />
+      <Route path="/modern" component={ModernPortfolio} />
       <Route component={NotFound} />
     </Switch>
   );

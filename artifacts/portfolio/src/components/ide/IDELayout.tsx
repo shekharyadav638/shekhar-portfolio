@@ -1,5 +1,6 @@
 import * as React from "react";
 import { useEffect, useState } from "react";
+import { Link } from "wouter";
 import { profile } from "@/lib/portfolio-data";
 import { FILES, FileEntry, OpenFileContext } from "./files";
 import { C } from "./syntax";
@@ -181,6 +182,13 @@ function TitleBar({
         </span>
       </div>
       <div className="flex items-center gap-2 text-[#7d8590]">
+        <Link
+          to="/modern"
+          className="hidden md:inline-flex items-center px-2 py-0.5 rounded border border-[#30363d] hover:border-[#ff5722] hover:text-white text-[11px] font-mono transition-colors"
+          title="Switch to modern animated version"
+        >
+          ✨ Modern UI
+        </Link>
         <a
           href="/Shekhar_Yadav_CV.pdf"
           download

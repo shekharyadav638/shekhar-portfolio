@@ -1,0 +1,1003 @@
+import * as React from "react";
+import { useEffect, useRef, useState } from "react";
+import {
+  motion,
+  useScroll,
+  useTransform,
+  useInView,
+  useMotionValue,
+  useSpring,
+  animate,
+  AnimatePresence,
+} from "framer-motion";
+import { Link } from "wouter";
+import {
+  profile,
+  experience,
+  education,
+  skills,
+  projects,
+  achievements,
+  certifications,
+} from "@/lib/portfolio-data";
+
+/* --------------------------------------------------------------- */
+/* Palette (cream + ink + orange accent)                            */
+/* --------------------------------------------------------------- */
+
+const PAL = {
+  bg: "#f4efe9",
+  bgAlt: "#ebe5db",
+  ink: "#0f0f0f",
+  inkSoft: "#1a1a1a",
+  muted: "#6b6358",
+  border: "#d6cfc4",
+  accent: "#ff5722",
+  accentSoft: "#ffe7df",
+};
+
+/* --------------------------------------------------------------- */
+/* Reveal helpers                                                   */
+/* --------------------------------------------------------------- */
+
+function Reveal({
+  children,
+  delay = 0,
+  y = 24,
+  className = "",
+}: {
+  children: React.ReactNode;
+  delay?: number;
+  y?: number;
+  className?: string;
+}) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-60px" }}
+      transition={{ duration: 0.7, delay, ease: [0.22, 1, 0.36, 1] }}
+      className={className}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+function Counter({ to, suffix = "" }: { to: number; suffix?: string }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const inView = useInView(ref, { once: true, margin: "-80px" });
+  const [val, setVal] = useState(0);
+  useEffect(() => {
+    if (!inView) return;
+    const controls = animate(0, to, {
+      duration: 1.6,
+      ease: [0.22, 1, 0.36, 1],
+      onUpdate: (v) => setVal(Math.round(v)),
+    });
+    return () => controls.stop();
+  }, [inView, to]);
+  return (
+    <span ref={ref}>
+      {val}
+      {suffix}
+    </span>
+  );
+}
+
+function MagneticButton({
+  children,
+  className = "",
+  ...rest
+}: React.ButtonHTMLAttributes<HTMLButtonElement> & {
+  children: React.ReactNode;
+}) {
+  const ref = useRef<HTMLButtonElement>(null);
+  const x = useSpring(0, { stiffness: 300, damping: 20 });
+  const y = useSpring(0, { stiffness: 300, damping: 20 });
+  const onMove = (e: React.MouseEvent<HTMLButtonElement>) => {
+    const el = ref.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    const mx = e.clientX - r.left - r.width / 2;
+    const my = e.clientY - r.top - r.height / 2;
+    x.set(mx * 0.25);
+    y.set(my * 0.35);
+  };
+  const onLeave = () => {
+    x.set(0);
+    y.set(0);
+  };
+  return (
+    <motion.button
+      ref={ref}
+      onMouseMove={onMove}
+      onMouseLeave={onLeave}
+      style={{ x, y }}
+      className={className}
+      {...(rest as React.ComponentProps<typeof motion.button>)}
+    >
+      {children}
+    </motion.button>
+  );
+}
+
+/* --------------------------------------------------------------- */
+/* Sticky pill nav                                                  */
+/* --------------------------------------------------------------- */
+
+function NavBar() {
+  const { scrollY } = useScroll();
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    return scrollY.on("change", (v) => setScrolled(v > 40));
+  }, [scrollY]);
+
+  const sections = [
+    { id: "about", label: "About" },
+    { id: "work", label: "Work" },
+    { id: "projects", label: "Projects" },
+    { id: "contact", label: "Contact" },
+  ];
+
+  const scrollTo = (id: string) => {
+    const el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  return (
+    <motion.header
+      initial={{ y: -20, opacity: 0 }}
+      animate={{ y: 0, opacity: 1 }}
+      transition={{ duration: 0.6 }}
+      className="fixed top-3 left-1/2 -translate-x-1/2 z-50 px-3 w-[min(1180px,calc(100%-1rem))]"
+    >
+      <motion.nav
+        animate={{
+          backgroundColor: scrolled
+            ? "rgba(15,15,15,1)"
+            : "rgba(15,15,15,0.85)",
+          backdropFilter: "blur(12px)",
+          scale: scrolled ? 0.97 : 1,
+        }}
+        transition={{ duration: 0.3 }}
+        className="flex items-center justify-between rounded-full px-2 py-2 text-white shadow-lg"
+      >
+        <Link
+          to="/"
+          className="ml-2 mr-2 font-semibold text-sm tracking-tight hover:opacity-80 transition"
+        >
+          SY<span className="text-[#ff5722]">.</span>
+        </Link>
+        <div className="hidden md:flex items-center gap-1 text-sm">
+          {sections.map((s) => (
+            <button
+              key={s.id}
+              onClick={() => scrollTo(s.id)}
+              className="px-3 py-1.5 rounded-full hover:bg-white/10 transition-colors"
+            >
+              {s.label}
+            </button>
+          ))}
+        </div>
+        <div className="flex items-center gap-1.5">
+          <Link
+            to="/"
+            className="hidden sm:inline-block text-xs px-3 py-1.5 rounded-full border border-white/20 hover:bg-white/10 transition-colors"
+            title="Switch to IDE version"
+          >
+            {"</>"} IDE
+          </Link>
+          <a
+            href="/Shekhar_Yadav_CV.pdf"
+            download
+            className="hidden sm:inline-block text-xs px-3 py-1.5 rounded-full border border-white/20 hover:bg-white/10 transition-colors"
+          >
+            Resume
+          </a>
+          <button
+            onClick={() => scrollTo("contact")}
+            className="text-xs px-3 py-1.5 rounded-full bg-[#ff5722] hover:bg-[#ff6f3f] text-white font-medium transition-colors"
+          >
+            Contact
+          </button>
+        </div>
+      </motion.nav>
+    </motion.header>
+  );
+}
+
+/* --------------------------------------------------------------- */
+/* Hero — bento grid                                                */
+/* --------------------------------------------------------------- */
+
+function Hero() {
+  const ref = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start start", "end start"],
+  });
+  const y1 = useTransform(scrollYProgress, [0, 1], [0, 80]);
+  const y2 = useTransform(scrollYProgress, [0, 1], [0, -60]);
+  const opacity = useTransform(scrollYProgress, [0, 0.8], [1, 0.3]);
+
+  return (
+    <section
+      ref={ref}
+      className="relative pt-28 sm:pt-32 pb-16 sm:pb-24 px-4 sm:px-8 overflow-hidden"
+    >
+      {/* Decorative outlined shapes */}
+      <motion.div
+        style={{ y: y1 }}
+        className="hidden md:block absolute top-32 left-8 w-64 h-32 rounded-full border border-[#d6cfc4]"
+      />
+      <motion.div
+        style={{ y: y2 }}
+        className="hidden md:block absolute top-32 right-8 w-64 h-32 rounded-full border border-[#d6cfc4]"
+      />
+      <motion.div
+        style={{ y: y1 }}
+        className="hidden lg:block absolute bottom-8 left-16 w-56 h-24 rounded-full border border-[#d6cfc4]"
+      />
+      <motion.div
+        style={{ y: y2 }}
+        className="hidden lg:block absolute bottom-8 right-16 w-56 h-24 rounded-full border border-[#d6cfc4]"
+      />
+
+      <motion.div
+        style={{ opacity }}
+        className="relative max-w-6xl mx-auto"
+      >
+        {/* Name pill — centered, big */}
+        <Reveal delay={0.05}>
+          <div className="flex justify-center mb-6 sm:mb-10">
+            <div className="inline-flex items-center bg-[#0f0f0f] text-white rounded-[3rem] px-8 sm:px-14 py-6 sm:py-10 shadow-2xl">
+              <span className="text-4xl sm:text-6xl md:text-7xl font-bold tracking-tight">
+                {profile.name.split(" ")[0]}
+              </span>
+              <span className="ml-3 sm:ml-5 bg-[#ff5722] rounded-full h-12 w-12 sm:h-16 sm:w-16 md:h-20 md:w-20 flex items-center justify-center text-white text-xl sm:text-3xl font-bold">
+                SY
+              </span>
+            </div>
+          </div>
+        </Reveal>
+
+        {/* Bento row */}
+        <div className="grid grid-cols-12 gap-3 sm:gap-4">
+          {/* Stat */}
+          <Reveal delay={0.15} className="col-span-12 sm:col-span-7">
+            <div className="bg-[#ebe5db] rounded-[2rem] sm:rounded-[3rem] px-6 sm:px-10 py-6 sm:py-8 flex items-center justify-between">
+              <span className="text-5xl sm:text-7xl font-bold text-[#0f0f0f] tracking-tight">
+                <Counter to={800} suffix="+" />
+              </span>
+              <span className="text-sm sm:text-base text-[#6b6358] text-right max-w-[10rem]">
+                DSA problems solved on Leetcode &amp; GFG.
+              </span>
+            </div>
+          </Reveal>
+
+          {/* Role */}
+          <Reveal delay={0.25} className="col-span-12 sm:col-span-5">
+            <div className="h-full rounded-[2rem] sm:rounded-[3rem] border border-[#d6cfc4] px-6 sm:px-8 py-6 sm:py-8 flex items-center">
+              <span className="text-lg sm:text-2xl font-medium text-[#0f0f0f] leading-snug">
+                Backend-focused full-stack engineer.
+              </span>
+            </div>
+          </Reveal>
+
+          {/* Avatar card */}
+          <Reveal delay={0.35} className="col-span-6 sm:col-span-3">
+            <div className="rounded-[2rem] sm:rounded-[3rem] overflow-hidden aspect-[3/4] sm:aspect-auto sm:h-full bg-[#0f0f0f] relative group">
+              <img
+                src="/avatar.jpg"
+                alt={profile.name}
+                className="absolute inset-0 w-full h-full object-cover opacity-90 group-hover:scale-105 group-hover:opacity-100 transition-all duration-700"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
+              <div className="absolute bottom-3 left-3 right-3 text-white text-xs font-mono">
+                @shekharryadav
+              </div>
+            </div>
+          </Reveal>
+
+          {/* CTA card */}
+          <Reveal delay={0.45} className="col-span-6 sm:col-span-6">
+            <div className="bg-white rounded-[2rem] sm:rounded-[3rem] p-5 sm:p-8 h-full flex flex-col justify-between gap-4 border border-[#e6e0d4]">
+              <p className="text-[#0f0f0f] text-sm sm:text-base leading-relaxed">
+                {profile.tagline}
+              </p>
+              <div className="flex items-center gap-2 flex-wrap">
+                <MagneticButton
+                  onClick={() => {
+                    const el = document.getElementById("contact");
+                    el?.scrollIntoView({ behavior: "smooth" });
+                  }}
+                  className="bg-[#ff5722] hover:bg-[#ff6f3f] text-white px-5 sm:px-6 py-3 rounded-full font-medium text-sm sm:text-base transition-colors"
+                >
+                  Get in touch →
+                </MagneticButton>
+                <a
+                  href="/Shekhar_Yadav_CV.pdf"
+                  download
+                  className="text-xs sm:text-sm text-[#0f0f0f] underline underline-offset-4 px-3 py-2"
+                >
+                  Download CV
+                </a>
+              </div>
+            </div>
+          </Reveal>
+
+          {/* Location */}
+          <Reveal delay={0.55} className="col-span-12 sm:col-span-3">
+            <div className="rounded-[2rem] sm:rounded-[3rem] border border-[#d6cfc4] px-6 py-6 h-full flex flex-col justify-center">
+              <div className="text-xs uppercase tracking-widest text-[#6b6358] mb-1">
+                Based in
+              </div>
+              <div className="text-lg sm:text-xl font-semibold text-[#0f0f0f]">
+                {profile.location}
+              </div>
+              <div className="text-xs text-[#6b6358] mt-3">
+                Currently @ Opensense Labs
+              </div>
+            </div>
+          </Reveal>
+        </div>
+
+        {/* Scroll indicator */}
+        <Reveal delay={0.8}>
+          <div className="mt-12 flex justify-center">
+            <motion.div
+              animate={{ y: [0, 8, 0] }}
+              transition={{ duration: 1.8, repeat: Infinity }}
+              className="text-[#6b6358] text-xs font-mono tracking-widest"
+            >
+              SCROLL ↓
+            </motion.div>
+          </div>
+        </Reveal>
+      </motion.div>
+    </section>
+  );
+}
+
+/* --------------------------------------------------------------- */
+/* About                                                            */
+/* --------------------------------------------------------------- */
+
+function About() {
+  return (
+    <section id="about" className="py-20 sm:py-32 px-4 sm:px-8 scroll-mt-24">
+      <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12">
+        <div className="md:col-span-5">
+          <Reveal>
+            <SectionLabel>01 · About</SectionLabel>
+          </Reveal>
+          <Reveal delay={0.1}>
+            <h2 className="mt-4 text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight leading-[1.05] text-[#0f0f0f]">
+              Building backends that <em className="italic font-normal text-[#ff5722]">scale</em>, side-projects that <em className="italic font-normal text-[#ff5722]">ship</em>.
+            </h2>
+          </Reveal>
+        </div>
+        <div className="md:col-span-7 space-y-5">
+          <Reveal delay={0.15}>
+            <p className="text-lg sm:text-xl text-[#1a1a1a] leading-relaxed">
+              I'm a software developer focused on backend systems — multi-tenant SaaS, async pipelines and audit platforms — with comfortable depth across the full stack.
+            </p>
+          </Reveal>
+          <Reveal delay={0.25}>
+            <p className="text-base sm:text-lg text-[#6b6358] leading-relaxed">
+              Today I'm at Opensense Labs architecting Node.js + PostgreSQL services, designing workflow orchestration for audit / FMEA platforms, and building internal AI-assisted developer tools. On the side I grind algorithms, ship small apps, and obsess over performance and clarity.
+            </p>
+          </Reveal>
+          <Reveal delay={0.35}>
+            <div className="flex flex-wrap gap-2 pt-2">
+              {["Node.js", "PostgreSQL", "AWS", "React", "Next.js", "TypeScript"].map((t) => (
+                <span
+                  key={t}
+                  className="px-3 py-1 text-sm rounded-full border border-[#d6cfc4] text-[#0f0f0f] bg-white"
+                >
+                  {t}
+                </span>
+              ))}
+            </div>
+          </Reveal>
+        </div>
+      </div>
+
+      {/* Stat strip */}
+      <div className="max-w-6xl mx-auto mt-16 grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
+        {[
+          { v: 1, s: "+", label: "Years shipping" },
+          { v: projects.length, s: "+", label: "Side projects" },
+          { v: 1900, s: "+", label: "Leetcode rating" },
+          { v: 440, s: "+", label: "GFG problems" },
+        ].map((s, i) => (
+          <Reveal key={s.label} delay={i * 0.08}>
+            <div className="bg-[#ebe5db] rounded-3xl p-5 sm:p-6">
+              <div className="text-3xl sm:text-5xl font-bold text-[#0f0f0f] tracking-tight">
+                <Counter to={s.v} suffix={s.s} />
+              </div>
+              <div className="text-xs sm:text-sm text-[#6b6358] mt-1">
+                {s.label}
+              </div>
+            </div>
+          </Reveal>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function SectionLabel({ children }: { children: React.ReactNode }) {
+  return (
+    <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#0f0f0f] text-white text-xs font-mono uppercase tracking-widest">
+      {children}
+    </span>
+  );
+}
+
+/* --------------------------------------------------------------- */
+/* Work — timeline                                                  */
+/* --------------------------------------------------------------- */
+
+function Work() {
+  const ref = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start 0.7", "end 0.3"],
+  });
+  const lineH = useTransform(scrollYProgress, [0, 1], ["0%", "100%"]);
+
+  return (
+    <section id="work" className="py-20 sm:py-32 px-4 sm:px-8 bg-[#ebe5db] scroll-mt-24">
+      <div className="max-w-6xl mx-auto">
+        <Reveal>
+          <SectionLabel>02 · Experience</SectionLabel>
+        </Reveal>
+        <Reveal delay={0.1}>
+          <h2 className="mt-4 mb-12 text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight text-[#0f0f0f]">
+            Where I've been shipping.
+          </h2>
+        </Reveal>
+
+        <div ref={ref} className="relative pl-6 sm:pl-10">
+          {/* Track */}
+          <div className="absolute left-1 sm:left-2 top-2 bottom-2 w-px bg-[#d6cfc4]" />
+          <motion.div
+            style={{ height: lineH }}
+            className="absolute left-1 sm:left-2 top-2 w-px bg-[#ff5722]"
+          />
+
+          {experience.map((e, i) => (
+            <div key={i} className="relative pb-12 last:pb-0">
+              <motion.div
+                initial={{ scale: 0 }}
+                whileInView={{ scale: 1 }}
+                viewport={{ once: true, margin: "-80px" }}
+                transition={{ duration: 0.4, delay: 0.1 }}
+                className="absolute -left-[5px] sm:-left-[3px] top-2 h-3 w-3 rounded-full bg-[#ff5722] ring-4 ring-[#ebe5db]"
+              />
+              <Reveal>
+                <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#e6e0d4]">
+                  <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 mb-2">
+                    <div>
+                      <h3 className="text-2xl sm:text-3xl font-bold text-[#0f0f0f] tracking-tight">
+                        {e.role}
+                      </h3>
+                      <p className="text-base text-[#ff5722] font-medium">
+                        @ {e.company} · {e.location}
+                      </p>
+                    </div>
+                    <span className="text-xs sm:text-sm text-[#6b6358] font-mono">
+                      {e.period}
+                    </span>
+                  </div>
+                  <ul className="mt-4 space-y-2">
+                    {e.bullets.map((b, j) => (
+                      <li
+                        key={j}
+                        className="flex gap-3 text-[#1a1a1a] leading-relaxed text-sm sm:text-base"
+                      >
+                        <span className="text-[#ff5722] mt-1.5 shrink-0">●</span>
+                        <span>{b}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <div className="flex flex-wrap gap-2 mt-5">
+                    {e.stack.map((s) => (
+                      <span
+                        key={s}
+                        className="px-2.5 py-0.5 text-xs rounded-full bg-[#ebe5db] text-[#0f0f0f]"
+                      >
+                        {s}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </Reveal>
+            </div>
+          ))}
+        </div>
+
+        {/* Education */}
+        <Reveal delay={0.1}>
+          <div className="mt-16 grid sm:grid-cols-2 gap-4">
+            {education.map((ed) => (
+              <div
+                key={ed.institution}
+                className="bg-white rounded-3xl p-6 border border-[#e6e0d4]"
+              >
+                <div className="text-xs uppercase tracking-widest text-[#6b6358] mb-2">
+                  Education
+                </div>
+                <div className="font-bold text-lg text-[#0f0f0f]">
+                  {ed.institution}
+                </div>
+                <div className="text-sm text-[#1a1a1a]">{ed.degree}</div>
+                <div className="text-xs text-[#6b6358] font-mono mt-1">
+                  {ed.period} · {ed.score}
+                </div>
+              </div>
+            ))}
+          </div>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
+/* --------------------------------------------------------------- */
+/* Skills                                                           */
+/* --------------------------------------------------------------- */
+
+function SkillsSection() {
+  return (
+    <section className="py-20 sm:py-32 px-4 sm:px-8">
+      <div className="max-w-6xl mx-auto">
+        <Reveal>
+          <SectionLabel>03 · Toolbox</SectionLabel>
+        </Reveal>
+        <Reveal delay={0.1}>
+          <h2 className="mt-4 mb-12 text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight text-[#0f0f0f]">
+            Things I build with.
+          </h2>
+        </Reveal>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          {Object.entries(skills).map(([cat, items], i) => (
+            <Reveal key={cat} delay={i * 0.05}>
+              <div className="bg-[#ebe5db] rounded-3xl p-5 sm:p-6 h-full">
+                <div className="text-xs uppercase tracking-widest text-[#6b6358] mb-3">
+                  {cat}
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {items.map((it) => (
+                    <motion.span
+                      key={it}
+                      whileHover={{ y: -2 }}
+                      className="px-2.5 py-1 text-xs sm:text-sm rounded-full bg-white text-[#0f0f0f] border border-[#d6cfc4]"
+                    >
+                      {it}
+                    </motion.span>
+                  ))}
+                </div>
+              </div>
+            </Reveal>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* --------------------------------------------------------------- */
+/* Projects                                                         */
+/* --------------------------------------------------------------- */
+
+function ProjectsSection() {
+  return (
+    <section id="projects" className="py-20 sm:py-32 px-4 sm:px-8 bg-[#0f0f0f] text-white scroll-mt-24">
+      <div className="max-w-6xl mx-auto">
+        <Reveal>
+          <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white text-[#0f0f0f] text-xs font-mono uppercase tracking-widest">
+            04 · Projects
+          </span>
+        </Reveal>
+        <Reveal delay={0.1}>
+          <h2 className="mt-4 mb-12 text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight">
+            Things I've shipped on the side.
+          </h2>
+        </Reveal>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+          {projects.map((p, i) => (
+            <Reveal key={p.name} delay={i * 0.1}>
+              <motion.div
+                whileHover={{ y: -6 }}
+                transition={{ duration: 0.3 }}
+                className="group relative rounded-3xl border border-white/10 bg-white/[0.03] hover:bg-white/[0.06] p-6 sm:p-8 h-full transition-colors overflow-hidden"
+              >
+                <div className="absolute -right-12 -top-12 w-48 h-48 rounded-full bg-[#ff5722]/10 blur-3xl group-hover:bg-[#ff5722]/20 transition-all" />
+                <div className="relative">
+                  <div className="flex items-baseline justify-between gap-2 mb-3">
+                    <h3 className="text-2xl sm:text-3xl font-bold tracking-tight">
+                      {p.name}
+                    </h3>
+                    <span className="text-[#ff5722] font-mono text-sm">
+                      0{i + 1}
+                    </span>
+                  </div>
+                  <p className="text-white/80 leading-relaxed text-sm sm:text-base mb-4">
+                    {p.blurb}
+                  </p>
+                  <ul className="space-y-1.5 mb-5">
+                    {p.bullets.map((b, j) => (
+                      <li
+                        key={j}
+                        className="flex gap-2 text-white/60 text-sm leading-relaxed"
+                      >
+                        <span className="text-[#ff5722] shrink-0">→</span>
+                        <span>{b}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <div className="flex flex-wrap gap-1.5">
+                    {p.stack.map((s) => (
+                      <span
+                        key={s}
+                        className="px-2 py-0.5 text-xs rounded-full bg-white/5 border border-white/10 text-white/80 font-mono"
+                      >
+                        {s}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </motion.div>
+            </Reveal>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* --------------------------------------------------------------- */
+/* Achievements + Certifications                                    */
+/* --------------------------------------------------------------- */
+
+function Wins() {
+  return (
+    <section className="py-20 sm:py-32 px-4 sm:px-8">
+      <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <Reveal>
+          <div className="bg-[#ebe5db] rounded-3xl p-6 sm:p-10 h-full">
+            <SectionLabel>05 · Wins</SectionLabel>
+            <h3 className="mt-4 text-3xl sm:text-4xl font-bold text-[#0f0f0f] tracking-tight mb-6">
+              Milestones &amp; awards.
+            </h3>
+            <ul className="space-y-3">
+              {achievements.map((a, i) => (
+                <motion.li
+                  key={i}
+                  initial={{ opacity: 0, x: -16 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true, margin: "-40px" }}
+                  transition={{ duration: 0.5, delay: i * 0.08 }}
+                  className="flex items-start gap-3 text-[#1a1a1a] text-sm sm:text-base"
+                >
+                  <span className="text-[#ff5722] mt-1 shrink-0">★</span>
+                  <span>{a}</span>
+                </motion.li>
+              ))}
+            </ul>
+          </div>
+        </Reveal>
+        <Reveal delay={0.15}>
+          <div className="bg-white rounded-3xl p-6 sm:p-10 border border-[#e6e0d4] h-full">
+            <SectionLabel>06 · Certifications</SectionLabel>
+            <h3 className="mt-4 text-3xl sm:text-4xl font-bold text-[#0f0f0f] tracking-tight mb-6">
+              Always learning.
+            </h3>
+            <div className="space-y-3">
+              {certifications.map((c, i) => (
+                <motion.div
+                  key={i}
+                  initial={{ opacity: 0, y: 12 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: "-40px" }}
+                  transition={{ duration: 0.5, delay: i * 0.1 }}
+                  className="flex items-center gap-4 p-3 rounded-2xl border border-[#e6e0d4] hover:border-[#ff5722]/50 transition-colors"
+                >
+                  <div className="h-12 w-12 rounded-2xl bg-[#0f0f0f] text-white flex items-center justify-center font-bold text-sm shrink-0">
+                    {c.title.slice(0, 2).toUpperCase()}
+                  </div>
+                  <div className="min-w-0">
+                    <div className="font-semibold text-[#0f0f0f]">
+                      {c.title}
+                    </div>
+                    <div className="text-xs text-[#6b6358] font-mono">
+                      {c.issuer} · {c.date}
+                    </div>
+                  </div>
+                </motion.div>
+              ))}
+            </div>
+          </div>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
+/* --------------------------------------------------------------- */
+/* Contact                                                          */
+/* --------------------------------------------------------------- */
+
+function Contact() {
+  const [form, setForm] = useState({ name: "", email: "", message: "" });
+  const [submitting, setSubmitting] = useState(false);
+  const [status, setStatus] = useState<null | { ok: boolean; msg: string }>(
+    null,
+  );
+
+  const onChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
+  ) => setForm((f) => ({ ...f, [e.target.name]: e.target.value }));
+
+  const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (submitting) return;
+    setSubmitting(true);
+    setStatus(null);
+    try {
+      const r = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(form),
+      });
+      if (!r.ok) {
+        const d = await r.json().catch(() => ({}));
+        throw new Error((d as { error?: string }).error || "send failed");
+      }
+      setStatus({ ok: true, msg: "Message sent. I'll get back to you soon." });
+      setForm({ name: "", email: "", message: "" });
+    } catch (err) {
+      setStatus({
+        ok: false,
+        msg: (err as Error).message || "Failed to send.",
+      });
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <section
+      id="contact"
+      className="py-20 sm:py-32 px-4 sm:px-8 bg-[#ebe5db] scroll-mt-24"
+    >
+      <div className="max-w-5xl mx-auto">
+        <Reveal>
+          <SectionLabel>07 · Contact</SectionLabel>
+        </Reveal>
+        <Reveal delay={0.1}>
+          <h2 className="mt-4 mb-3 text-5xl sm:text-6xl md:text-7xl font-bold tracking-tight text-[#0f0f0f] leading-[1.02]">
+            Let's build <em className="italic font-normal text-[#ff5722]">something</em>.
+          </h2>
+        </Reveal>
+        <Reveal delay={0.2}>
+          <p className="text-lg text-[#6b6358] mb-10 max-w-2xl">
+            Have a project, a role, or just want to say hi? Drop a note — I usually reply within a day.
+          </p>
+        </Reveal>
+
+        <div className="grid grid-cols-1 md:grid-cols-5 gap-6">
+          <Reveal delay={0.25} className="md:col-span-2">
+            <div className="space-y-4 text-sm sm:text-base">
+              <ContactRow label="Email" value={profile.email} href={`mailto:${profile.email}`} />
+              <ContactRow label="Phone" value={profile.phone} href={`tel:${profile.phone}`} />
+              <ContactRow label="LinkedIn" value="in/shekharryadav" href={profile.linkedin} external />
+              <a
+                href="/Shekhar_Yadav_CV.pdf"
+                download
+                className="inline-flex items-center gap-2 mt-4 px-5 py-3 rounded-full bg-[#0f0f0f] hover:bg-[#1a1a1a] text-white text-sm font-medium transition-colors"
+              >
+                ↓ Download resume (PDF)
+              </a>
+            </div>
+          </Reveal>
+
+          <Reveal delay={0.35} className="md:col-span-3">
+            <form
+              onSubmit={onSubmit}
+              className="bg-white rounded-3xl p-5 sm:p-7 border border-[#e6e0d4] space-y-3"
+              aria-label="Contact form"
+            >
+              <Field
+                id="contact-name"
+                label="Your name"
+                name="name"
+                placeholder="Your name"
+                value={form.name}
+                onChange={onChange}
+                required
+              />
+              <Field
+                id="contact-email"
+                label="Email address"
+                name="email"
+                type="email"
+                placeholder="you@example.com"
+                value={form.email}
+                onChange={onChange}
+                required
+              />
+              <Field
+                id="contact-message"
+                label="Message"
+                name="message"
+                placeholder="What's on your mind?"
+                value={form.message}
+                onChange={onChange}
+                required
+                textarea
+              />
+              <MagneticButton
+                type="submit"
+                disabled={submitting}
+                className="w-full bg-[#ff5722] hover:bg-[#ff6f3f] disabled:opacity-60 text-white py-3 rounded-full font-medium transition-colors"
+              >
+                {submitting ? "Sending…" : "Send message →"}
+              </MagneticButton>
+              <AnimatePresence>
+                {status && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 4 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0 }}
+                    className={`text-sm ${status.ok ? "text-[#0f7a2e]" : "text-[#cc2a1f]"}`}
+                  >
+                    {status.ok ? "✓" : "✗"} {status.msg}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </form>
+          </Reveal>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function ContactRow({
+  label,
+  value,
+  href,
+  external,
+}: {
+  label: string;
+  value: string;
+  href: string;
+  external?: boolean;
+}) {
+  return (
+    <a
+      href={href}
+      {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+      className="group flex items-center justify-between gap-3 py-3 border-b border-[#d6cfc4] hover:border-[#0f0f0f] transition-colors"
+    >
+      <div>
+        <div className="text-xs uppercase tracking-widest text-[#6b6358]">
+          {label}
+        </div>
+        <div className="text-[#0f0f0f] font-medium break-all">{value}</div>
+      </div>
+      <span className="text-[#6b6358] group-hover:text-[#ff5722] group-hover:translate-x-1 transition-all">
+        →
+      </span>
+    </a>
+  );
+}
+
+function Field({
+  textarea,
+  label,
+  id,
+  ...props
+}: React.InputHTMLAttributes<HTMLInputElement> &
+  React.TextareaHTMLAttributes<HTMLTextAreaElement> & {
+    textarea?: boolean;
+    label: string;
+    id: string;
+  }) {
+  const cls =
+    "w-full bg-[#f4efe9] border border-[#d6cfc4] focus:border-[#ff5722] focus:ring-2 focus:ring-[#ff5722]/20 outline-none rounded-2xl px-4 py-3 text-sm text-[#0f0f0f] placeholder-[#9b9384] transition";
+  return (
+    <div>
+      <label htmlFor={id} className="sr-only">
+        {label}
+      </label>
+      {textarea ? (
+        <textarea
+          id={id}
+          {...(props as React.TextareaHTMLAttributes<HTMLTextAreaElement>)}
+          className={cls + " min-h-[120px] resize-y"}
+        />
+      ) : (
+        <input
+          id={id}
+          {...(props as React.InputHTMLAttributes<HTMLInputElement>)}
+          className={cls}
+        />
+      )}
+    </div>
+  );
+}
+
+/* --------------------------------------------------------------- */
+/* Footer                                                           */
+/* --------------------------------------------------------------- */
+
+function Footer() {
+  return (
+    <footer className="py-10 px-4 sm:px-8 border-t border-[#d6cfc4]">
+      <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs sm:text-sm text-[#6b6358]">
+        <div className="font-mono">© {new Date().getFullYear()} Shekhar Yadav</div>
+        <div className="flex items-center gap-4">
+          <Link to="/" className="hover:text-[#0f0f0f] transition-colors">
+            {"</>"} IDE version
+          </Link>
+          <a
+            href={profile.linkedin}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hover:text-[#0f0f0f] transition-colors"
+          >
+            LinkedIn
+          </a>
+        </div>
+      </div>
+    </footer>
+  );
+}
+
+/* --------------------------------------------------------------- */
+/* Top progress bar                                                 */
+/* --------------------------------------------------------------- */
+
+function ScrollProgress() {
+  const { scrollYProgress } = useScroll();
+  const w = useSpring(scrollYProgress, { stiffness: 200, damping: 30 });
+  return (
+    <motion.div
+      style={{ scaleX: w, transformOrigin: "0% 50%" }}
+      className="fixed top-0 left-0 right-0 h-[3px] bg-[#ff5722] z-[60]"
+    />
+  );
+}
+
+/* --------------------------------------------------------------- */
+/* Page                                                             */
+/* --------------------------------------------------------------- */
+
+export function ModernPortfolio() {
+  return (
+    <div
+      className="min-h-screen font-sans antialiased"
+      style={{ background: PAL.bg, color: PAL.ink }}
+    >
+      <ScrollProgress />
+      <NavBar />
+      <main>
+        <Hero />
+        <About />
+        <Work />
+        <SkillsSection />
+        <ProjectsSection />
+        <Wins />
+        <Contact />
+      </main>
+      <Footer />
+    </div>
+  );
+}
