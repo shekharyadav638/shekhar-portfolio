@@ -384,6 +384,15 @@ function Hero() {
   const y1 = useTransform(scrollYProgress, [0, 1], [0, 80]);
   const y2 = useTransform(scrollYProgress, [0, 1], [0, -60]);
   const opacity = useTransform(scrollYProgress, [0, 0.8], [1, 0.3]);
+  // Scroll-linked pill drift — agent4-style parallax exit
+  const xLeft = useTransform(scrollYProgress, [0, 1], [0, -160]);
+  const xRight = useTransform(scrollYProgress, [0, 1], [0, 160]);
+  const xLeftSm = useTransform(scrollYProgress, [0, 1], [0, -80]);
+  const xRightSm = useTransform(scrollYProgress, [0, 1], [0, 80]);
+  const yDrift = useTransform(scrollYProgress, [0, 1], [0, 60]);
+  const yLift = useTransform(scrollYProgress, [0, 1], [0, -40]);
+  const namePillScale = useTransform(scrollYProgress, [0, 1], [1, 0.85]);
+  const namePillY = useTransform(scrollYProgress, [0, 1], [0, -50]);
 
   return (
     <section
@@ -412,11 +421,12 @@ function Hero() {
         style={{ opacity }}
         className="relative max-w-6xl mx-auto"
       >
-        {/* Name pill — centered, big, spring entrance */}
+        {/* Name pill — centered, big, spring entrance + scroll-linked drift */}
         <motion.div
           initial={{ scale: 0.6, opacity: 0, y: -20 }}
           animate={{ scale: 1, opacity: 1, y: 0 }}
           transition={{ type: "spring", stiffness: 110, damping: 14, mass: 0.9, delay: 0.1 }}
+          style={{ scale: namePillScale, y: namePillY }}
           className="flex justify-center mb-6 sm:mb-10"
         >
           <div className="inline-flex items-center bg-[#0f0f0f] text-white rounded-[3rem] px-8 sm:px-14 py-6 sm:py-10 shadow-2xl">
@@ -436,29 +446,34 @@ function Hero() {
 
         {/* Bento row */}
         <div className="grid grid-cols-12 gap-3 sm:gap-4">
-          {/* Stat */}
+          {/* Stat — drifts left + down on scroll */}
           <Reveal delay={0.15} className="col-span-12 sm:col-span-7">
-            <div className="bg-[#ebe5db] rounded-[2rem] sm:rounded-[3rem] px-6 sm:px-10 py-6 sm:py-8 flex items-center justify-between">
-              <span className="text-5xl sm:text-7xl font-bold text-[#0f0f0f] tracking-tight">
-                <Counter to={800} suffix="+" />
-              </span>
-              <span className="text-sm sm:text-base text-[#6b6358] text-right max-w-[10rem]">
-                DSA problems solved on Leetcode &amp; GFG.
-              </span>
-            </div>
+            <motion.div style={{ x: xLeft, y: yDrift }} className="will-change-transform">
+              <div className="bg-[#ebe5db] rounded-[2rem] sm:rounded-[3rem] px-6 sm:px-10 py-6 sm:py-8 flex items-center justify-between">
+                <span className="text-5xl sm:text-7xl font-bold text-[#0f0f0f] tracking-tight">
+                  <Counter to={800} suffix="+" />
+                </span>
+                <span className="text-sm sm:text-base text-[#6b6358] text-right max-w-[10rem]">
+                  DSA problems solved on Leetcode &amp; GFG.
+                </span>
+              </div>
+            </motion.div>
           </Reveal>
 
-          {/* Role */}
+          {/* Role — drifts right + up */}
           <Reveal delay={0.25} className="col-span-12 sm:col-span-5">
-            <div className="h-full rounded-[2rem] sm:rounded-[3rem] border border-[#d6cfc4] px-6 sm:px-8 py-6 sm:py-8 flex items-center">
-              <span className="text-lg sm:text-2xl font-medium text-[#0f0f0f] leading-snug">
-                Backend-focused full-stack engineer.
-              </span>
-            </div>
+            <motion.div style={{ x: xRight, y: yLift }} className="h-full will-change-transform">
+              <div className="h-full rounded-[2rem] sm:rounded-[3rem] border border-[#d6cfc4] px-6 sm:px-8 py-6 sm:py-8 flex items-center">
+                <span className="text-lg sm:text-2xl font-medium text-[#0f0f0f] leading-snug">
+                  Backend-focused full-stack engineer.
+                </span>
+              </div>
+            </motion.div>
           </Reveal>
 
-          {/* Avatar card */}
+          {/* Avatar card — drifts left (small) */}
           <Reveal delay={0.35} className="col-span-6 sm:col-span-3">
+            <motion.div style={{ x: xLeftSm }} className="h-full will-change-transform">
             <div className="rounded-[2rem] sm:rounded-[3rem] overflow-hidden aspect-[3/4] sm:aspect-auto sm:h-full bg-[#0f0f0f] relative group">
               <img
                 src="/avatar.jpg"
@@ -470,10 +485,12 @@ function Hero() {
                 @shekharryadav
               </div>
             </div>
+            </motion.div>
           </Reveal>
 
-          {/* CTA card */}
+          {/* CTA card — small downward drift */}
           <Reveal delay={0.45} className="col-span-6 sm:col-span-6">
+            <motion.div style={{ y: yDrift }} className="h-full will-change-transform">
             <div className="bg-white rounded-[2rem] sm:rounded-[3rem] p-5 sm:p-8 h-full flex flex-col justify-between gap-4 border border-[#e6e0d4]">
               <p className="text-[#0f0f0f] text-sm sm:text-base leading-relaxed">
                 {profile.tagline}
@@ -497,10 +514,12 @@ function Hero() {
                 </a>
               </div>
             </div>
+            </motion.div>
           </Reveal>
 
-          {/* Location */}
+          {/* Location — drifts right (small) */}
           <Reveal delay={0.55} className="col-span-12 sm:col-span-3">
+            <motion.div style={{ x: xRightSm, y: yLift }} className="h-full will-change-transform">
             <div className="rounded-[2rem] sm:rounded-[3rem] border border-[#d6cfc4] px-6 py-6 h-full flex flex-col justify-center">
               <div className="text-xs uppercase tracking-widest text-[#6b6358] mb-1">
                 Based in
@@ -512,6 +531,7 @@ function Hero() {
                 Currently @ Opensense Labs
               </div>
             </div>
+            </motion.div>
           </Reveal>
         </div>
 
@@ -1159,7 +1179,6 @@ export function ModernPortfolio() {
         <main>
           <Hero />
           <About />
-          <Marquee />
           <Work />
           <SkillsSection />
           <ProjectsSection />
