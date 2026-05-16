@@ -12,7 +12,8 @@ const queryClient = new QueryClient();
 function Router() {
   return (
     <Switch>
-      <Route path="/" component={IDELayout} />
+      <Route path="/" component={ModernPortfolio} />
+      <Route path="/ide" component={IDELayout} />
       <Route path="/modern" component={ModernPortfolio} />
       <Route component={NotFound} />
     </Switch>

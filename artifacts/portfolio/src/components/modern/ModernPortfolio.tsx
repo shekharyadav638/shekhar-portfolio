@@ -393,7 +393,7 @@ function NavBar() {
         </div>
         <div className="flex items-center gap-1.5">
           <Link
-            to="/"
+            to="/ide"
             className="hidden sm:inline-block text-xs px-3 py-1.5 rounded-full border border-white/20 hover:bg-white/10 transition-colors"
             title="Switch to IDE version"
           >
@@ -1227,7 +1227,7 @@ function Footer() {
       <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs sm:text-sm text-[#6b6358]">
         <div className="font-mono">© {new Date().getFullYear()} Shekhar Yadav</div>
         <div className="flex items-center gap-4">
-          <Link to="/" className="hover:text-[#0f0f0f] transition-colors">
+          <Link to="/ide" className="hover:text-[#0f0f0f] transition-colors">
             {"</>"} IDE version
           </Link>
           <a

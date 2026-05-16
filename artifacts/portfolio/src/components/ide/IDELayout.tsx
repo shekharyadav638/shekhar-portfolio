@@ -183,7 +183,7 @@ function TitleBar({
       </div>
       <div className="flex items-center gap-2 text-[#7d8590]">
         <Link
-          to="/modern"
+          to="/"
           className="hidden md:inline-flex items-center px-2 py-0.5 rounded border border-[#30363d] hover:border-[#ff5722] hover:text-white text-[11px] font-mono transition-colors"
           title="Switch to modern animated version"
         >
