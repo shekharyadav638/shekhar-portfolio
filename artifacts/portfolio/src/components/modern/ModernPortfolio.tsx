@@ -157,6 +157,53 @@ function WordReveal({
 }
 
 /* --------------------------------------------------------------- */
+/* Rotating accent word                                             */
+/* --------------------------------------------------------------- */
+
+function RotatingWord({
+  words,
+  suffix = "",
+  intervalMs = 2400,
+}: {
+  words: string[];
+  suffix?: string;
+  intervalMs?: number;
+}) {
+  const [i, setI] = useState(0);
+  const reduce = useReducedMotion();
+  useEffect(() => {
+    if (reduce) return;
+    const id = setInterval(
+      () => setI((v) => (v + 1) % words.length),
+      intervalMs,
+    );
+    return () => clearInterval(id);
+  }, [words.length, intervalMs, reduce]);
+  const longest = words.reduce((a, b) => (a.length > b.length ? a : b));
+  return (
+    <span className="relative inline-block align-baseline overflow-hidden italic font-normal text-[#ff5722] whitespace-nowrap">
+      <span aria-hidden className="invisible">
+        {longest}
+        {suffix}
+      </span>
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.span
+          key={words[i]}
+          initial={{ y: "100%", opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          exit={{ y: "-100%", opacity: 0 }}
+          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+          className="absolute left-0 top-0"
+        >
+          {words[i]}
+          {suffix}
+        </motion.span>
+      </AnimatePresence>
+    </span>
+  );
+}
+
+/* --------------------------------------------------------------- */
 /* Marquee strip                                                    */
 /* --------------------------------------------------------------- */
 
@@ -566,7 +613,7 @@ function About() {
           </Reveal>
           <Reveal delay={0.1}>
             <h2 className="mt-4 text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight leading-[1.05] text-[#0f0f0f]">
-              Building backends that <em className="italic font-normal text-[#ff5722]">scale</em>, side-projects that <em className="italic font-normal text-[#ff5722]">ship</em>.
+              Building backends that <em className="italic font-normal text-[#ff5722]">scale</em>, side-projects that <RotatingWord words={["ship", "compound", "endure", "last"]} suffix="." />
             </h2>
           </Reveal>
         </div>
@@ -599,20 +646,50 @@ function About() {
       {/* Stat strip */}
       <div className="max-w-6xl mx-auto mt-16 grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
         {[
-          { v: 1, s: "+", label: "Years shipping" },
-          { v: projects.length, s: "+", label: "Side projects" },
-          { v: 1900, s: "+", label: "Leetcode rating" },
-          { v: 440, s: "+", label: "GFG problems" },
+          { v: 1, s: "+", label: "Years shipping", accent: false },
+          { v: projects.length, s: "+", label: "Side projects", accent: true },
+          { v: 1900, s: "+", label: "Leetcode rating", accent: false },
+          { v: 440, s: "+", label: "GFG problems", accent: false },
         ].map((s, i) => (
           <Reveal key={s.label} delay={i * 0.08}>
-            <div className="bg-[#ebe5db] rounded-3xl p-5 sm:p-6">
-              <div className="text-3xl sm:text-5xl font-bold text-[#0f0f0f] tracking-tight">
+            <motion.div
+              whileHover={{ y: -4 }}
+              transition={{ type: "spring", stiffness: 300, damping: 22 }}
+              className={`group relative rounded-3xl p-5 sm:p-6 overflow-hidden ${
+                s.accent
+                  ? "bg-[#0f0f0f] text-white"
+                  : "bg-[#ebe5db] text-[#0f0f0f]"
+              }`}
+            >
+              {/* Top stripe */}
+              <span
+                className={`absolute top-0 left-0 h-[3px] w-0 group-hover:w-full transition-all duration-500 ${
+                  s.accent ? "bg-[#ff5722]" : "bg-[#ff5722]"
+                }`}
+              />
+              {/* Index */}
+              <span
+                className={`absolute top-3 right-4 text-[10px] font-mono uppercase tracking-widest ${
+                  s.accent ? "text-white/40" : "text-[#6b6358]"
+                }`}
+              >
+                0{i + 1}
+              </span>
+              <div
+                className={`text-3xl sm:text-5xl font-bold tracking-tight ${
+                  s.accent ? "text-white" : "text-[#0f0f0f]"
+                }`}
+              >
                 <Counter to={s.v} suffix={s.s} />
               </div>
-              <div className="text-xs sm:text-sm text-[#6b6358] mt-1">
+              <div
+                className={`text-xs sm:text-sm mt-1 ${
+                  s.accent ? "text-white/60" : "text-[#6b6358]"
+                }`}
+              >
                 {s.label}
               </div>
-            </div>
+            </motion.div>
           </Reveal>
         ))}
       </div>
@@ -668,7 +745,11 @@ function Work() {
                 className="absolute -left-[5px] sm:-left-[3px] top-2 h-3 w-3 rounded-full bg-[#ff5722] ring-4 ring-[#ebe5db]"
               />
               <Reveal>
-                <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#e6e0d4]">
+                <motion.div
+                  whileHover={{ y: -4 }}
+                  transition={{ type: "spring", stiffness: 260, damping: 22 }}
+                  className="bg-white rounded-3xl p-6 sm:p-8 border border-[#e6e0d4] hover:border-[#ff5722]/40 transition-colors"
+                >
                   <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 mb-2">
                     <div>
                       <h3 className="text-2xl sm:text-3xl font-bold text-[#0f0f0f] tracking-tight">
@@ -703,7 +784,7 @@ function Work() {
                       </span>
                     ))}
                   </div>
-                </div>
+                </motion.div>
               </Reveal>
             </div>
           ))}
@@ -754,22 +835,35 @@ function SkillsSection() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
           {Object.entries(skills).map(([cat, items], i) => (
             <Reveal key={cat} delay={i * 0.05}>
-              <div className="bg-[#ebe5db] rounded-3xl p-5 sm:p-6 h-full">
-                <div className="text-xs uppercase tracking-widest text-[#6b6358] mb-3">
-                  {cat}
+              <motion.div
+                whileHover={{ y: -6 }}
+                transition={{ type: "spring", stiffness: 280, damping: 22 }}
+                className="group relative bg-[#ebe5db] hover:bg-white rounded-3xl p-5 sm:p-6 h-full border border-transparent hover:border-[#ff5722]/40 transition-colors overflow-hidden"
+              >
+                {/* Decorative big index */}
+                <span
+                  aria-hidden
+                  className="absolute -top-2 -right-1 text-6xl sm:text-7xl font-bold text-[#0f0f0f]/[0.05] group-hover:text-[#ff5722]/20 transition-colors font-mono leading-none select-none"
+                >
+                  0{i + 1}
+                </span>
+                <div className="relative">
+                  <div className="text-xs uppercase tracking-widest text-[#6b6358] mb-3">
+                    {cat}
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {items.map((it) => (
+                      <motion.span
+                        key={it}
+                        whileHover={{ y: -2 }}
+                        className="px-2.5 py-1 text-xs sm:text-sm rounded-full bg-white text-[#0f0f0f] border border-[#d6cfc4] group-hover:border-[#ebe5db]"
+                      >
+                        {it}
+                      </motion.span>
+                    ))}
+                  </div>
                 </div>
-                <div className="flex flex-wrap gap-1.5">
-                  {items.map((it) => (
-                    <motion.span
-                      key={it}
-                      whileHover={{ y: -2 }}
-                      className="px-2.5 py-1 text-xs sm:text-sm rounded-full bg-white text-[#0f0f0f] border border-[#d6cfc4]"
-                    >
-                      {it}
-                    </motion.span>
-                  ))}
-                </div>
-              </div>
+              </motion.div>
             </Reveal>
           ))}
         </div>
@@ -869,10 +963,12 @@ function Wins() {
                   whileInView={{ opacity: 1, x: 0 }}
                   viewport={{ once: true, margin: "-40px" }}
                   transition={{ duration: 0.5, delay: i * 0.08 }}
-                  className="flex items-start gap-3 text-[#1a1a1a] text-sm sm:text-base"
+                  className="group flex items-start gap-3 text-[#1a1a1a] text-sm sm:text-base"
                 >
-                  <span className="text-[#ff5722] mt-1 shrink-0">★</span>
-                  <span>{a}</span>
+                  <span className="mt-0.5 shrink-0 h-6 w-6 rounded-full bg-[#ff5722] text-white text-[10px] font-mono font-semibold flex items-center justify-center group-hover:scale-110 transition-transform">
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                  <span className="pt-0.5">{a}</span>
                 </motion.li>
               ))}
             </ul>
@@ -892,9 +988,10 @@ function Wins() {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, margin: "-40px" }}
                   transition={{ duration: 0.5, delay: i * 0.1 }}
-                  className="flex items-center gap-4 p-3 rounded-2xl border border-[#e6e0d4] hover:border-[#ff5722]/50 transition-colors"
+                  whileHover={{ x: 4 }}
+                  className="group flex items-center gap-4 p-3 rounded-2xl border border-[#e6e0d4] hover:border-[#ff5722]/50 hover:bg-[#faf7f1] transition-colors"
                 >
-                  <div className="h-12 w-12 rounded-2xl bg-[#0f0f0f] text-white flex items-center justify-center font-bold text-sm shrink-0">
+                  <div className="h-12 w-12 rounded-2xl bg-[#0f0f0f] group-hover:bg-[#ff5722] text-white flex items-center justify-center font-bold text-sm shrink-0 transition-colors">
                     {c.title.slice(0, 2).toUpperCase()}
                   </div>
                   <div className="min-w-0">
