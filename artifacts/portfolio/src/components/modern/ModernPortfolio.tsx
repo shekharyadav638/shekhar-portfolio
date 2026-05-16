@@ -1,5 +1,5 @@
 import * as React from "react";
-import { useEffect, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 import {
   motion,
   useScroll,
@@ -9,7 +9,9 @@ import {
   useSpring,
   animate,
   AnimatePresence,
+  useReducedMotion,
 } from "framer-motion";
+import Lenis from "lenis";
 import { Link } from "wouter";
 import {
   profile,
@@ -35,6 +37,165 @@ const PAL = {
   accent: "#ff5722",
   accentSoft: "#ffe7df",
 };
+
+/* --------------------------------------------------------------- */
+/* Lenis smooth scroll                                              */
+/* --------------------------------------------------------------- */
+
+const LenisContext = createContext<Lenis | null>(null);
+const useLenis = () => useContext(LenisContext);
+
+function LenisProvider({ children }: { children: React.ReactNode }) {
+  const [lenis, setLenis] = useState<Lenis | null>(null);
+  const reduced = useReducedMotion();
+  useEffect(() => {
+    if (reduced) return;
+    const l = new Lenis({
+      duration: 1.15,
+      easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      smoothWheel: true,
+      wheelMultiplier: 1,
+      touchMultiplier: 1.2,
+    });
+    let raf = 0;
+    const loop = (time: number) => {
+      l.raf(time);
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    setLenis(l);
+    return () => {
+      cancelAnimationFrame(raf);
+      l.destroy();
+      setLenis(null);
+    };
+  }, [reduced]);
+  return (
+    <LenisContext.Provider value={lenis}>{children}</LenisContext.Provider>
+  );
+}
+
+/* --------------------------------------------------------------- */
+/* Cursor follower                                                  */
+/* --------------------------------------------------------------- */
+
+function CursorBlob() {
+  const x = useMotionValue(-200);
+  const y = useMotionValue(-200);
+  const sx = useSpring(x, { stiffness: 180, damping: 22, mass: 0.6 });
+  const sy = useSpring(y, { stiffness: 180, damping: 22, mass: 0.6 });
+  const [enabled, setEnabled] = useState(false);
+  useEffect(() => {
+    if (
+      window.matchMedia("(pointer: coarse)").matches ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    )
+      return;
+    setEnabled(true);
+    const onMove = (e: MouseEvent) => {
+      x.set(e.clientX);
+      y.set(e.clientY);
+    };
+    window.addEventListener("mousemove", onMove);
+    return () => window.removeEventListener("mousemove", onMove);
+  }, [x, y]);
+  if (!enabled) return null;
+  return (
+    <motion.div
+      aria-hidden
+      style={{ x: sx, y: sy }}
+      className="pointer-events-none fixed top-0 left-0 z-[55] mix-blend-multiply"
+    >
+      <div className="h-12 w-12 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#ff5722]/40 blur-2xl" />
+    </motion.div>
+  );
+}
+
+/* --------------------------------------------------------------- */
+/* Word reveal — agent4-style line-by-line clip-mask animation      */
+/* --------------------------------------------------------------- */
+
+function WordReveal({
+  text,
+  className = "",
+  delay = 0,
+  stagger = 0.06,
+}: {
+  text: string;
+  className?: string;
+  delay?: number;
+  stagger?: number;
+}) {
+  const words = text.split(" ");
+  return (
+    <span className={className} aria-label={text}>
+      {words.map((w, i) => (
+        <span
+          key={i}
+          aria-hidden
+          className="inline-block overflow-hidden align-bottom pb-[0.12em]"
+          style={{ lineHeight: 1.05 }}
+        >
+          <motion.span
+            initial={{ y: "110%" }}
+            whileInView={{ y: "0%" }}
+            viewport={{ once: true, margin: "-60px" }}
+            transition={{
+              duration: 0.85,
+              delay: delay + i * stagger,
+              ease: [0.22, 1, 0.36, 1],
+            }}
+            className="inline-block"
+          >
+            {w}
+            {i < words.length - 1 ? "\u00A0" : ""}
+          </motion.span>
+        </span>
+      ))}
+    </span>
+  );
+}
+
+/* --------------------------------------------------------------- */
+/* Marquee strip                                                    */
+/* --------------------------------------------------------------- */
+
+function Marquee() {
+  const items = [
+    "Node.js",
+    "PostgreSQL",
+    "AWS",
+    "TypeScript",
+    "React",
+    "Next.js",
+    "Drizzle",
+    "Express",
+    "Available for opportunities",
+    "Multi-tenant SaaS",
+    "AI-assisted dev tools",
+  ];
+  const seq = [...items, ...items];
+  return (
+    <div className="overflow-hidden py-4 sm:py-6 border-y border-[#d6cfc4] bg-[#f4efe9]">
+      <motion.div
+        aria-hidden
+        animate={{ x: ["0%", "-50%"] }}
+        transition={{ duration: 35, ease: "linear", repeat: Infinity }}
+        className="flex whitespace-nowrap will-change-transform"
+      >
+        {seq.map((t, j) => (
+          <span
+            key={j}
+            className="flex items-center gap-6 sm:gap-10 px-4 sm:px-6 text-3xl sm:text-5xl font-bold text-[#0f0f0f] tracking-tight"
+          >
+            {t}
+            <span className="text-[#ff5722]">★</span>
+          </span>
+        ))}
+      </motion.div>
+    </div>
+  );
+}
 
 /* --------------------------------------------------------------- */
 /* Reveal helpers                                                   */
@@ -140,9 +301,12 @@ function NavBar() {
     { id: "contact", label: "Contact" },
   ];
 
+  const lenis = useLenis();
   const scrollTo = (id: string) => {
     const el = document.getElementById(id);
-    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (!el) return;
+    if (lenis) lenis.scrollTo(el, { offset: -16, duration: 1.4 });
+    else el.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
   return (
@@ -248,19 +412,27 @@ function Hero() {
         style={{ opacity }}
         className="relative max-w-6xl mx-auto"
       >
-        {/* Name pill — centered, big */}
-        <Reveal delay={0.05}>
-          <div className="flex justify-center mb-6 sm:mb-10">
-            <div className="inline-flex items-center bg-[#0f0f0f] text-white rounded-[3rem] px-8 sm:px-14 py-6 sm:py-10 shadow-2xl">
-              <span className="text-4xl sm:text-6xl md:text-7xl font-bold tracking-tight">
-                {profile.name.split(" ")[0]}
-              </span>
-              <span className="ml-3 sm:ml-5 bg-[#ff5722] rounded-full h-12 w-12 sm:h-16 sm:w-16 md:h-20 md:w-20 flex items-center justify-center text-white text-xl sm:text-3xl font-bold">
-                SY
-              </span>
-            </div>
+        {/* Name pill — centered, big, spring entrance */}
+        <motion.div
+          initial={{ scale: 0.6, opacity: 0, y: -20 }}
+          animate={{ scale: 1, opacity: 1, y: 0 }}
+          transition={{ type: "spring", stiffness: 110, damping: 14, mass: 0.9, delay: 0.1 }}
+          className="flex justify-center mb-6 sm:mb-10"
+        >
+          <div className="inline-flex items-center bg-[#0f0f0f] text-white rounded-[3rem] px-8 sm:px-14 py-6 sm:py-10 shadow-2xl">
+            <span className="text-4xl sm:text-6xl md:text-7xl font-bold tracking-tight">
+              {profile.name.split(" ")[0]}
+            </span>
+            <motion.span
+              initial={{ scale: 0, rotate: -180 }}
+              animate={{ scale: 1, rotate: 0 }}
+              transition={{ type: "spring", stiffness: 200, damping: 12, delay: 0.5 }}
+              className="ml-3 sm:ml-5 bg-[#ff5722] rounded-full h-12 w-12 sm:h-16 sm:w-16 md:h-20 md:w-20 flex items-center justify-center text-white text-xl sm:text-3xl font-bold"
+            >
+              SY
+            </motion.span>
           </div>
-        </Reveal>
+        </motion.div>
 
         {/* Bento row */}
         <div className="grid grid-cols-12 gap-3 sm:gap-4">
@@ -454,11 +626,9 @@ function Work() {
         <Reveal>
           <SectionLabel>02 · Experience</SectionLabel>
         </Reveal>
-        <Reveal delay={0.1}>
-          <h2 className="mt-4 mb-12 text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight text-[#0f0f0f]">
-            Where I've been shipping.
-          </h2>
-        </Reveal>
+        <h2 className="mt-4 mb-12 text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight text-[#0f0f0f]">
+          <WordReveal text="Where I've been shipping." />
+        </h2>
 
         <div ref={ref} className="relative pl-6 sm:pl-10">
           {/* Track */}
@@ -557,11 +727,9 @@ function SkillsSection() {
         <Reveal>
           <SectionLabel>03 · Toolbox</SectionLabel>
         </Reveal>
-        <Reveal delay={0.1}>
-          <h2 className="mt-4 mb-12 text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight text-[#0f0f0f]">
-            Things I build with.
-          </h2>
-        </Reveal>
+        <h2 className="mt-4 mb-12 text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight text-[#0f0f0f]">
+          <WordReveal text="Things I build with." />
+        </h2>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
           {Object.entries(skills).map(([cat, items], i) => (
@@ -603,11 +771,9 @@ function ProjectsSection() {
             04 · Projects
           </span>
         </Reveal>
-        <Reveal delay={0.1}>
-          <h2 className="mt-4 mb-12 text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight">
-            Things I've shipped on the side.
-          </h2>
-        </Reveal>
+        <h2 className="mt-4 mb-12 text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight">
+          <WordReveal text="Things I've shipped on the side." />
+        </h2>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
           {projects.map((p, i) => (
@@ -982,22 +1148,26 @@ function ScrollProgress() {
 
 export function ModernPortfolio() {
   return (
-    <div
-      className="min-h-screen font-sans antialiased"
-      style={{ background: PAL.bg, color: PAL.ink }}
-    >
-      <ScrollProgress />
-      <NavBar />
-      <main>
-        <Hero />
-        <About />
-        <Work />
-        <SkillsSection />
-        <ProjectsSection />
-        <Wins />
-        <Contact />
-      </main>
-      <Footer />
-    </div>
+    <LenisProvider>
+      <div
+        className="min-h-screen font-sans antialiased"
+        style={{ background: PAL.bg, color: PAL.ink }}
+      >
+        <CursorBlob />
+        <ScrollProgress />
+        <NavBar />
+        <main>
+          <Hero />
+          <About />
+          <Marquee />
+          <Work />
+          <SkillsSection />
+          <ProjectsSection />
+          <Wins />
+          <Contact />
+        </main>
+        <Footer />
+      </div>
+    </LenisProvider>
   );
 }
