@@ -1,7 +1,7 @@
 import * as React from "react";
 import { useEffect, useState } from "react";
 import { profile } from "@/lib/portfolio-data";
-import { FILES, FileEntry } from "./files";
+import { FILES, FileEntry, OpenFileContext } from "./files";
 import { C } from "./syntax";
 import {
   Folder,
@@ -69,6 +69,7 @@ export function IDELayout() {
   const file: FileEntry | undefined = FILES[active];
 
   return (
+    <OpenFileContext.Provider value={openFile}>
     <div
       className="h-screen w-screen flex flex-col overflow-hidden font-mono"
       style={{ background: C.bg, color: C.text }}
@@ -76,6 +77,7 @@ export function IDELayout() {
       <TitleBar
         onMenu={() => setSidebarOpen((v) => !v)}
         onTerminal={() => setTerminalOpen((v) => !v)}
+        onContact={() => openFile("contact.tsx")}
         mobile={isMobile}
       />
 
@@ -137,6 +139,7 @@ export function IDELayout() {
 
       <StatusBar active={file?.lang} />
     </div>
+    </OpenFileContext.Provider>
   );
 }
 
@@ -145,10 +148,12 @@ export function IDELayout() {
 function TitleBar({
   onMenu,
   onTerminal,
+  onContact,
   mobile,
 }: {
   onMenu: () => void;
   onTerminal: () => void;
+  onContact: () => void;
   mobile: boolean;
 }) {
   return (
@@ -176,6 +181,21 @@ function TitleBar({
         </span>
       </div>
       <div className="flex items-center gap-2 text-[#7d8590]">
+        <a
+          href="/Shekhar_Yadav_CV.pdf"
+          download
+          className="hidden sm:inline-flex items-center px-2 py-0.5 rounded border border-[#30363d] hover:border-[#79c0ff] hover:text-white text-[11px] font-mono transition-colors"
+          title="Download resume"
+        >
+          ↓ Resume
+        </a>
+        <button
+          onClick={onContact}
+          className="inline-flex items-center px-2 py-0.5 rounded bg-[#1f6feb] hover:bg-[#388bfd] text-white text-[11px] font-mono transition-colors"
+          title="Contact me"
+        >
+          ✉ Contact
+        </button>
         {mobile && (
           <button
             onClick={onTerminal}

@@ -1,5 +1,5 @@
 import * as React from "react";
-import { useState } from "react";
+import { createContext, useContext, useState } from "react";
 import { motion } from "framer-motion";
 import { TypeAnimation } from "react-type-animation";
 import {
@@ -12,6 +12,13 @@ import {
   certifications,
 } from "@/lib/portfolio-data";
 import { C, Line, Tok, Kw, Str, Num, Prop, Cmt, Pn, Fn } from "./syntax";
+
+/* ------------------------------------------------------------------ */
+/* OpenFile context — lets rendered views switch the active tab        */
+/* ------------------------------------------------------------------ */
+
+export const OpenFileContext = createContext<(id: string) => void>(() => {});
+export const useOpenFile = () => useContext(OpenFileContext);
 
 /* ------------------------------------------------------------------ */
 /* README.md — splash/welcome                                          */
@@ -59,6 +66,15 @@ export const readmeRaw = (
 );
 
 export function ReadmeRendered() {
+  const openFile = useOpenFile();
+  const navItems: { id: string; label: string; sub: string; emoji: string }[] = [
+    { id: "about.md", label: "About me", sub: "Who I am", emoji: "👋" },
+    { id: "experience.json", label: "Experience", sub: "Where I've worked", emoji: "💼" },
+    { id: "projects.tsx", label: "Projects", sub: "What I've built", emoji: "🚀" },
+    { id: "skills.yaml", label: "Skills", sub: "Tech I use", emoji: "⚙️" },
+    { id: "achievements.md", label: "Achievements", sub: "Wins & milestones", emoji: "🏆" },
+    { id: "contact.tsx", label: "Contact me", sub: "Get in touch", emoji: "✉️" },
+  ];
   return (
     <div className="px-6 py-8 sm:px-10 sm:py-12 max-w-4xl">
       <div className="mb-6 flex items-center gap-2 text-xs font-mono text-[#7d8590]">
@@ -117,13 +133,52 @@ export function ReadmeRendered() {
           </div>
         ))}
       </div>
-      <div className="mt-8 flex flex-wrap gap-2 text-xs font-mono text-[#7d8590]">
-        <span className="text-[#7ee787]">→</span>
-        <span>
-          Open <span className="text-[#a5d6ff]">about.md</span>,{" "}
-          <span className="text-[#a5d6ff]">experience.json</span>, or{" "}
-          <span className="text-[#a5d6ff]">projects.tsx</span> to continue.
-        </span>
+      <div className="mt-10">
+        <div className="flex items-center gap-2 text-xs font-mono text-[#7d8590] mb-3">
+          <span className="text-[#7ee787]">→</span>
+          <span>Quick links — or pick any file from the explorer on the left.</span>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          {navItems.map((n) => (
+            <button
+              key={n.id}
+              onClick={() => openFile(n.id)}
+              className="group text-left border border-[#30363d] hover:border-[#79c0ff] rounded-md bg-[#161b22]/60 hover:bg-[#161b22] p-4 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1f6feb]"
+            >
+              <div className="flex items-center gap-3">
+                <span className="text-2xl" aria-hidden>
+                  {n.emoji}
+                </span>
+                <div className="min-w-0">
+                  <div className="text-[#e6edf3] font-semibold text-sm sm:text-base">
+                    {n.label}
+                  </div>
+                  <div className="text-[#7d8590] text-xs font-mono truncate">
+                    {n.sub}
+                  </div>
+                </div>
+                <span className="ml-auto text-[#7d8590] group-hover:text-[#79c0ff] font-mono">
+                  →
+                </span>
+              </div>
+            </button>
+          ))}
+        </div>
+        <div className="mt-4 flex flex-wrap gap-3">
+          <a
+            href="/Shekhar_Yadav_CV.pdf"
+            download
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-[#1f6feb] hover:bg-[#388bfd] text-white text-sm font-mono transition-colors"
+          >
+            ↓ Download Resume
+          </a>
+          <button
+            onClick={() => openFile("contact.tsx")}
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-md border border-[#30363d] hover:border-[#79c0ff] text-[#c9d1d9] text-sm font-mono transition-colors"
+          >
+            ✉ Contact me
+          </button>
+        </div>
       </div>
     </div>
   );
