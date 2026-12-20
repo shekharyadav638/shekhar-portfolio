@@ -89,11 +89,11 @@ export const projects: Project[] = [
     seed: 23,
   },
   {
-    slug: "drupalfit",
-    title: "DrupalFit",
+    slug: "digitalfit",
+    title: "DigitalFit",
     kicker: "Website audits, queued and at scale",
     summary:
-      "A SaaS that audits websites for SEO, accessibility, performance, security and GDPR — running long scans in background queues and serverless workers. Now DigitalFit.",
+      "A SaaS that audits websites for SEO, accessibility, performance, security and GDPR — running long scans in background queues and serverless workers.",
     context: "Opensense Labs",
     tags: ["Backend", "Data", "Integrations"],
     stack: [
@@ -110,7 +110,7 @@ export const projects: Project[] = [
       "OpenAI",
     ],
     overview:
-      "DrupalFit (now DigitalFit) audits a website across SEO, accessibility, performance, security, privacy compliance and AI-search readiness, then keeps monitoring it. I was the top committer on the main product over two years.",
+      "DigitalFit (formerly DrupalFit) audits a website across SEO, accessibility, performance, security, privacy compliance and AI-search readiness, then keeps monitoring it. I was the top committer on the main product over two years.",
     highlights: [
       "Moved long-running audits off the request path: 13 Bull queues on Redis for audits, scans, reports and email, plus AWS SQS FIFO queues feeding serverless Lighthouse and pa11y workers.",
       "Rebuilt the data model around versioned audit runs — scores per category and the change since the last run — and wrote the migration that moved every existing audit into it.",
@@ -121,8 +121,8 @@ export const projects: Project[] = [
     metric: { value: "13", label: "background job queues" },
     links: [{ label: "digitalfit.ai", href: "https://digitalfit.ai" }],
     image: {
-      src: "/images/work/drupalfit.jpg",
-      alt: "DigitalFit (formerly DrupalFit) homepage: complete audit and monitoring for your website",
+      src: "/images/work/digitalfit.jpg",
+      alt: "DigitalFit homepage: complete audit and monitoring for your website",
     },
     seed: 41,
   },

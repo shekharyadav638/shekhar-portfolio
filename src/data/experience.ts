@@ -39,7 +39,7 @@ export const experience: Role[] = [
       },
       {
         tag: "Async",
-        text: "Designed asynchronous processing pipelines for **DrupalFit** using **AWS SQS, Serverless,** and background workers to handle long-running workloads reliably without blocking API requests.",
+        text: "Designed asynchronous processing pipelines for **DigitalFit** using **AWS SQS, Serverless,** and background workers to handle long-running workloads reliably without blocking API requests.",
       },
       {
         tag: "Data",
