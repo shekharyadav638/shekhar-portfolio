@@ -14,21 +14,21 @@
   --bg: #0b0b0a;
   --bg-elev: #151513;
   --fg: #ece8e1;
-  --muted: #9a948a;
+  --muted: #b0a99d;
   --line: rgb(236 232 225 / 0.12);
-  --line-strong: rgb(236 232 225 / 0.28);
+  --line-strong: rgb(236 232 225 / 0.34);
   --accent: #ff5a1f;
   --accent-ink: #0b0b0a;
   --glow: rgb(255 90 31 / 0.14);
   /* raw RGB triplets for the WebGL hero */
   --signal-fg: 236 232 225;
   --signal-accent: 255 90 31;
-  --grain-opacity: 0.06;
+  --grain-opacity: 0.035;
 
   /* spacing */
   --gutter: clamp(1.25rem, 4vw, 3.5rem);
   --section: clamp(6rem, 13vw, 11rem);
-  --nav-h: 4.5rem;
+  --nav-h: 5rem;
 
   /* radius */
   --radius-sm: 4px;
@@ -63,15 +63,15 @@
   --bg: #f2eee7;
   --bg-elev: #e8e3d9;
   --fg: #141311;
-  --muted: #5e5950;
+  --muted: #4c4740;
   --line: rgb(20 19 17 / 0.12);
-  --line-strong: rgb(20 19 17 / 0.3);
+  --line-strong: rgb(20 19 17 / 0.36);
   --accent: #b83a0a;
   --accent-ink: #f2eee7;
   --glow: rgb(184 58 10 / 0.1);
   --signal-fg: 20 19 17;
   --signal-accent: 184 58 10;
-  --grain-opacity: 0.045;
+  --grain-opacity: 0.025;
   --shadow-lg: 0 40px 80px -30px rgb(60 40 20 / 0.28);
 }
 
@@ -148,6 +148,10 @@ body {
   outline-offset: 3px;
   border-radius: 2px;
 }
+/* The palette's search box is auto-focused and shows a caret — no ring needed. */
+.palette-input:focus-visible {
+  outline: none;
+}
 
 .wrap {
   width: 100%;
@@ -158,9 +162,9 @@ body {
 
 .label {
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: 0.8rem;
   font-weight: 500;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--muted);
 }
@@ -259,7 +263,7 @@ body {
 .btn-sm {
   height: 2.4rem;
   padding-inline: 1rem;
-  font-size: 0.7rem;
+  font-size: 0.75rem;
 }
 
 /* underline link */
@@ -431,7 +435,7 @@ html.has-cursor textarea {
   position: fixed;
   top: 0;
   left: 0;
-  z-index: 160;
+  z-index: 250;
   pointer-events: none;
   opacity: 0;
   transition: opacity 0.3s ease;
@@ -461,7 +465,7 @@ html.has-cursor textarea {
   width: 38px;
   height: 38px;
   margin: -19px 0 0 -19px;
-  border: 1px solid var(--line-strong);
+  border: 1.5px solid color-mix(in srgb, var(--fg) 55%, transparent);
   border-radius: 50%;
   transition:
     transform 0.5s var(--ease-out-expo),
@@ -539,7 +543,7 @@ html.has-cursor textarea {
 }
 @media (hover: hover) {
   .spec:has(.spec-row:hover) .spec-row:not(:hover) {
-    opacity: 0.35;
+    opacity: 0.6;
   }
 }
 
@@ -596,7 +600,9 @@ html.motion-ok .group:focus-visible .signal-path {
 ::view-transition {
   pointer-events: none;
 }
-.site-header {
+/* On the pill, not the <header>: a view-transition-name makes an element a
+   backdrop root, which would stop the pill's backdrop blur seeing the page. */
+.site-pill {
   view-transition-name: site-header;
 }
 ::view-transition-group(site-header) {
@@ -660,7 +666,7 @@ html.motion-ok .group:focus-visible .signal-path {
 }
 
 /* Theme switch: circular reveal of the new theme from the toggle button */
-html.theme-vt .site-header {
+html.theme-vt .site-pill {
   view-transition-name: none;
 }
 html.theme-vt::view-transition-old(root),

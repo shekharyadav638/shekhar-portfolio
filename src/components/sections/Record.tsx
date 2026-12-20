@@ -52,7 +52,7 @@ export function Record() {
                 <h4 className="mt-6 text-step-2 leading-tight font-medium tracking-[-0.03em]">
                   {e.institution}
                 </h4>
-                <p className="mt-2 text-fg/85">{e.degree}</p>
+                <p className="mt-2 text-fg/95">{e.degree}</p>
                 <div className="mt-8 flex items-center justify-between border-t border-line pt-4">
                   <span className="label">{e.location}</span>
                   <span className="label !text-accent">{e.score}</span>

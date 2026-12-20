@@ -23,7 +23,9 @@ export function ProjectCover({
         alt={project.image.alt}
         fill
         sizes={sizes}
-        priority={priority}
+        preload={priority}
+        loading={priority ? "eager" : undefined}
+        fetchPriority={priority ? "high" : undefined}
         className="object-cover transition-transform duration-[1100ms] ease-signal group-hover:scale-[1.04]"
       />
     );

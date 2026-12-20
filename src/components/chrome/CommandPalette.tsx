@@ -209,7 +209,7 @@ export function CommandPalette() {
                   }}
                   onKeyDown={onInputKey}
                   placeholder="Type a command or search…"
-                  className="h-14 flex-1 bg-transparent text-fg outline-none placeholder:text-muted"
+                  className="palette-input h-14 flex-1 bg-transparent text-fg outline-none placeholder:text-muted"
                   role="combobox"
                   aria-expanded="true"
                   aria-controls={listId}
@@ -241,7 +241,7 @@ export function CommandPalette() {
                         onClick={() => runItem(item)}
                         className={cn(
                           "flex cursor-pointer items-center justify-between gap-4 rounded-md px-3 py-2.5 transition-colors",
-                          i === active ? "bg-fg/[0.07] text-fg" : "text-fg/80",
+                          i === active ? "bg-fg/[0.07] text-fg" : "text-fg/95",
                         )}
                       >
                         <span className="flex items-center gap-3">

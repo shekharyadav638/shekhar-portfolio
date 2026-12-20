@@ -40,7 +40,7 @@ export default async function WorkPage({ params }: PageProps<"/work/[slug]">) {
           <Link
             href="/#work"
             transitionTypes={["nav-back"]}
-            className="label link-u inline-flex items-center gap-2 !text-fg/80 hover:!text-fg"
+            className="label link-u inline-flex items-center gap-2 !text-fg/95 hover:!text-fg"
           >
             ← All work
           </Link>
@@ -55,7 +55,7 @@ export default async function WorkPage({ params }: PageProps<"/work/[slug]">) {
                   <span className="inline-block">{p.title}</span>
                 </ViewTransition>
               </h1>
-              <p className="mt-6 max-w-[40ch] text-step-1 text-fg/80">{p.kicker}</p>
+              <p className="mt-6 max-w-[40ch] text-step-1 text-fg/95">{p.kicker}</p>
             </div>
             {p.metric ? (
               <div className="lg:col-span-4 lg:justify-self-end lg:text-right">
@@ -95,7 +95,7 @@ export default async function WorkPage({ params }: PageProps<"/work/[slug]">) {
                   <dd>
                     <ul className="flex flex-wrap gap-2">
                       {p.stack.map((s) => (
-                        <li key={s} className="label rounded-full border border-line px-3 py-1.5 !text-fg/80">
+                        <li key={s} className="label rounded-full border border-line px-3 py-1.5 !text-fg/95">
                           {s}
                         </li>
                       ))}
@@ -127,7 +127,7 @@ export default async function WorkPage({ params }: PageProps<"/work/[slug]">) {
               <h2 data-reveal className="text-step-3 leading-[1] font-medium tracking-[-0.04em]">
                 <SplitWords segments={["The", { text: "brief", em: true }]} />
               </h2>
-              <p data-reveal="up" className="mt-6 text-step-1 leading-relaxed text-fg/85">
+              <p data-reveal="up" className="mt-6 text-step-1 leading-relaxed text-fg/95">
                 {p.summary}
               </p>
               <p data-reveal="up" className="mt-6 text-step-1 leading-relaxed text-muted">
@@ -146,7 +146,7 @@ export default async function WorkPage({ params }: PageProps<"/work/[slug]">) {
                     className="grid grid-cols-[3rem_1fr] gap-4 border-b border-line py-6"
                   >
                     <span className="label tabular pt-1 text-accent">{String(i + 1).padStart(2, "0")}</span>
-                    <p className="text-step-1 leading-relaxed text-fg/85">{h}</p>
+                    <p className="text-step-1 leading-relaxed text-fg/95">{h}</p>
                   </li>
                 ))}
               </ol>

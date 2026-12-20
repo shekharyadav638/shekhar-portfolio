@@ -44,7 +44,7 @@ export function About() {
           </figure>
 
           <div className="lg:col-span-6 lg:col-start-7">
-            <div className="space-y-6 text-step-1 leading-relaxed text-fg/85">
+            <div className="space-y-6 text-step-1 leading-relaxed text-fg/95">
               {about.paragraphs.map((p, i) => (
                 <p
                   key={i}

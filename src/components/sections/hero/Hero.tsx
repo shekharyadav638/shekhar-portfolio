@@ -97,7 +97,7 @@ export function Hero() {
               </a>
             </Magnetic>
           </div>
-          <a href="#about" className="label flex items-center gap-3 !text-fg/80 hover:!text-fg">
+          <a href="#about" className="label flex items-center gap-3 !text-fg/95 hover:!text-fg">
             <span className="relative block h-10 w-px overflow-hidden bg-line">
               <span className="scroll-cue-line absolute inset-0 bg-accent" />
             </span>

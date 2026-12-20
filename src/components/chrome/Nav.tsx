@@ -17,8 +17,11 @@ export function Nav() {
   const pathname = usePathname();
   const onHome = pathname === "/";
   const [hidden, setHidden] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [active, setActive] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
+  const current = onHome ? active : null;
   const href = (id: string) => (onHome ? `#${id}` : `/#${id}`);
 
   // Hide on scroll down, reveal on scroll up.
@@ -29,17 +32,38 @@ export function Nav() {
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(() => {
         const y = window.scrollY;
+        setScrolled(y > 24);
         if (Math.abs(y - last) < 6) return;
         setHidden(y > last && y > 160);
         last = y;
       });
     };
     window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
     return () => {
       window.removeEventListener("scroll", onScroll);
       cancelAnimationFrame(raf);
     };
   }, []);
+
+  // Highlight the section currently in view (home page only).
+  useEffect(() => {
+    if (!onHome) return;
+    const els = sections.map((s) => document.getElementById(s.id)).filter((el): el is HTMLElement => !!el);
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) if (e.isIntersecting) setActive(e.target.id);
+      },
+      { rootMargin: "-45% 0px -50% 0px" },
+    );
+    els.forEach((el) => io.observe(el));
+    const onTop = () => window.scrollY < 200 && setActive(null);
+    window.addEventListener("scroll", onTop, { passive: true });
+    return () => {
+      io.disconnect();
+      window.removeEventListener("scroll", onTop);
+    };
+  }, [onHome]);
 
   // Mobile menu: lock scroll, close on Escape, restore focus.
   useEffect(() => {
@@ -59,15 +83,22 @@ export function Nav() {
     <>
       <header
         className={cn(
-          "site-header fixed inset-x-0 top-0 z-[110] transition-transform duration-700 ease-signal",
-          hidden && !open && "-translate-y-full",
+          "site-header fixed inset-x-0 top-0 z-[110] pt-3 transition-[translate] duration-700 ease-signal sm:pt-4",
+          hidden && !open && "-translate-y-[130%]",
         )}
       >
-        <div className="wrap flex h-[var(--nav-h)] items-center justify-between gap-6">
+        <div
+          className={cn(
+            "site-pill mx-auto flex h-14 w-[calc(100%-1.5rem)] items-center justify-between gap-4 rounded-full border pr-2 pl-5 backdrop-blur-xl backdrop-saturate-150 transition-[background-color,border-color,box-shadow] duration-500 ease-signal sm:w-[calc(100%-2.5rem)] xl:w-[80%]",
+            scrolled || open
+              ? "border-line-strong bg-bg/80 shadow-[0_10px_40px_-12px_rgb(0_0_0/0.45)] light:shadow-[0_10px_40px_-16px_rgb(20_19_17/0.25)]"
+              : "border-line bg-bg/40",
+          )}
+        >
           <Link
             href="/"
             transitionTypes={onHome ? undefined : ["nav-back"]}
-            className="group flex items-center gap-3"
+            className="group flex shrink-0 items-center gap-3"
             aria-label={`${profile.name} — home`}
           >
             <SignalMark />
@@ -77,10 +108,17 @@ export function Nav() {
           </Link>
 
           <nav aria-label="Primary" className="hidden lg:block">
-            <ul className="flex items-center gap-8">
+            <ul className="flex items-center gap-1">
               {sections.map((s) => (
                 <li key={s.id}>
-                  <a href={href(s.id)} className="label link-u py-1 !text-fg/80 hover:!text-fg">
+                  <a
+                    href={href(s.id)}
+                    aria-current={current === s.id ? "location" : undefined}
+                    className={cn(
+                      "label block rounded-full px-3.5 py-2 transition-colors duration-300",
+                      current === s.id ? "bg-fg !text-bg" : "!text-fg/95 hover:bg-fg/[0.08] hover:!text-fg",
+                    )}
+                  >
                     <Scramble text={s.label} />
                   </a>
                 </li>
@@ -93,7 +131,7 @@ export function Nav() {
               type="button"
               onClick={() => window.dispatchEvent(new Event("palette:open"))}
               className="label hidden h-10 items-center gap-2 rounded-full border border-line-strong px-3 transition-colors hover:border-fg sm:flex"
-              aria-label="Open command palette"
+              aria-label="⌘K — open command palette"
             >
               <kbd className="font-mono">⌘K</kbd>
             </button>

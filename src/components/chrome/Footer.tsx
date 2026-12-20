@@ -18,7 +18,7 @@ export function Footer() {
           <ul className="grid grid-cols-2 gap-x-6 gap-y-1">
             {sections.map((s) => (
               <li key={s.id}>
-                <a href={`/#${s.id}`} className="link-u text-fg/80 hover:text-fg">
+                <a href={`/#${s.id}`} className="link-u text-fg/95 hover:text-fg">
                   {s.label}
                 </a>
               </li>
@@ -34,14 +34,14 @@ export function Footer() {
                   href={s.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="link-u text-fg/80 hover:text-fg"
+                  className="link-u text-fg/95 hover:text-fg"
                 >
                   {s.label} ↗
                 </a>
               </li>
             ))}
             <li>
-              <a href={profile.resume} download className="link-u text-fg/80 hover:text-fg">
+              <a href={profile.resume} download className="link-u text-fg/95 hover:text-fg">
                 Resume (PDF) ↓
               </a>
             </li>

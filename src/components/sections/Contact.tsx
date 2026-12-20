@@ -23,7 +23,7 @@ export function Contact() {
 
         <div className="mt-[clamp(3rem,7vw,6rem)] grid gap-16 lg:grid-cols-12 lg:gap-8">
           <div className="lg:col-span-4">
-            <p data-reveal="up" className="max-w-sm text-step-1 leading-relaxed text-fg/85">
+            <p data-reveal="up" className="max-w-sm text-step-1 leading-relaxed text-fg/95">
               Hiring, or need a backend, an AWS setup or an integration built properly? Tell me about it — the
               form lands straight in my inbox.
             </p>

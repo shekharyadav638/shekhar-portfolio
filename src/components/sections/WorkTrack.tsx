@@ -74,7 +74,7 @@ export function WorkTrack({ projects, tags }: { projects: Project[]; tags: Proje
                 "label flex h-9 items-center gap-2 rounded-full border px-4 transition-colors duration-300",
                 on
                   ? "border-accent bg-accent !text-accent-ink"
-                  : "border-line-strong !text-fg/80 hover:border-fg hover:!text-fg",
+                  : "border-line-strong !text-fg/95 hover:border-fg hover:!text-fg",
               )}
             >
               {t}

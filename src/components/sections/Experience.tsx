@@ -32,7 +32,7 @@ export function Experience() {
                 </p>
                 <ul className="mt-8 flex flex-wrap gap-2" aria-label="Stack">
                   {job.stack.map((s) => (
-                    <li key={s} className="label rounded-full border border-line px-3 py-1.5 !text-fg/80">
+                    <li key={s} className="label rounded-full border border-line px-3 py-1.5 !text-fg/95">
                       {s}
                     </li>
                   ))}
