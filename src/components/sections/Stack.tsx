@@ -1,6 +1,5 @@
-import { skills, marqueeRows } from "@/data/skills";
+import { skills } from "@/data/skills";
 import { SectionHeader } from "@/components/ui/SectionHeader";
-import { Marquee } from "./Marquee";
 
 export function Stack() {
   return (
@@ -15,12 +14,8 @@ export function Stack() {
           index="04"
           label="Stack"
           title={["The", { text: "toolkit", em: true }]}
-          aside={<p>Backend first, comfortable across the stack, and at home in the cloud.</p>}
+          aside={<p>Backend first, at home in the cloud.</p>}
         />
-      </div>
-
-      <div className="mb-[clamp(4rem,9vw,8rem)] border-y border-line py-6 sm:py-10">
-        <Marquee rows={marqueeRows} />
       </div>
 
       <div className="wrap">

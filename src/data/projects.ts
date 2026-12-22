@@ -53,9 +53,9 @@ export const projects: Project[] = [
   {
     slug: "flowengage",
     title: "FlowEngage",
-    kicker: "AI text & voice chat for websites",
+    kicker: "RAG-powered text & voice AI for websites",
     summary:
-      "A conversational AI platform — website widget, dashboard and mobile app — where visitors talk to an AI by text or voice and the team can watch live and take over.",
+      "A conversational AI platform — website widget, dashboard and mobile app — where visitors talk by text or voice to an AI grounded in the company's own content, and the team can watch live and take over.",
     context: "Opensense Labs",
     tags: ["AI", "Real-time", "Backend", "Integrations"],
     stack: [
@@ -66,6 +66,8 @@ export const projects: Project[] = [
       "BullMQ",
       "Socket.IO",
       "Qdrant",
+      "RAG",
+      "Embeddings",
       "Claude",
       "Gemini Live",
       "WebRTC",
@@ -74,8 +76,8 @@ export const projects: Project[] = [
     overview:
       "FlowEngage puts an AI assistant on a company's website that answers from the company's own content, by text or by voice. Behind it are a Next.js dashboard for the team and a React Native app for agents on the move. I was the lead developer across its four codebases.",
     highlights: [
-      "Built the streaming voice agent on Gemini Live with a separate voice gateway: visitors ask questions out loud and the agent answers from the site's content and navigates the site for them, with admission control to keep sessions stable.",
-      "Built retrieval over each customer's content with Qdrant hybrid search (dense + keyword, fused with RRF), answering with Claude and falling back to Gemini.",
+      "Built the streaming voice agent on Gemini Live as a separate voice-gateway service: visitors ask questions out loud and the agent answers from the site's content and navigates the site for them, with admission control to keep sessions stable.",
+      "Built the RAG knowledge base: each customer's content is embedded and stored in a Qdrant vector database, retrieved with hybrid search (dense vectors + keywords, fused with RRF), and used to ground answers from Claude, with Gemini as fallback.",
       "Developed live visitor presence over Socket.IO, human takeover of AI conversations with automatic release, and WebRTC calls between visitors and agents.",
       "Scored every lead from 0 to 100 as hot, warm or cold, and rang the mobile app with push notifications when a hot lead arrived.",
       "Shipped the embeddable React widget, an OAuth 2.1 MCP server so AI tools can work with FlowEngage data, a Shopify integration, and per-conversation cost tracking.",
@@ -199,7 +201,7 @@ export const projects: Project[] = [
     overview:
       "PR Guardian helps reviewers spend their attention where the risk is. It indexes the repository, analyses each pull request in several independent passes and produces a 0–1 risk score with the findings behind it. I built it alone, back end and UI.",
     highlights: [
-      "Built a semantic index of each repository: sparse clones, AST-based chunking for Python (heuristics for JS/TS), and OpenAI embeddings stored in ChromaDB, used to pull relevant context into the review.",
+      "Built a RAG pipeline over each repository: sparse clones, AST-based chunking for Python (heuristics for JS/TS), and OpenAI embeddings stored in a ChromaDB vector database, retrieved as context for the LLM review.",
       "Combined rule-based checks, OSV dependency scanning across 7 manifest formats, static and AST analysis, duplicate-code detection and an LLM review into a single risk score, with a scikit-learn model for weighting.",
       "Made the model and embedding providers pluggable, exposed it all through a FastAPI service, and built a React dashboard on top. It currently integrates with Bitbucket.",
     ],

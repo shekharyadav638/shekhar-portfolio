@@ -47,12 +47,13 @@ export function Hero() {
       <div className="wrap relative mt-auto pb-8 sm:pb-12">
         <div className="relative">
           <p
-            className="hero-in mb-[clamp(1.5rem,4vw,3rem)] max-w-[34ch] text-step-1 leading-snug text-balance text-fg/90 xl:absolute xl:top-[0.4em] xl:right-0 xl:mb-0 xl:max-w-[21ch]"
+            className="hero-in mt-8 mb-[clamp(1.5rem,4vw,3rem)] max-w-[34ch] text-step-1 leading-snug text-balance text-fg/90 min-[1280px]:absolute min-[1280px]:top-[0.4em] min-[1280px]:right-0 min-[1280px]:mt-0 min-[1280px]:mb-0 min-[1280px]:max-w-[18ch] min-[1440px]:max-w-[21ch]"
             style={{ "--d": "500ms" } as React.CSSProperties}
           >
-            I build the systems <em className="font-serif text-[1.15em] text-accent">underneath</em> products
-            — multi-tenant backends, real-time voice & LLM platforms, and infrastructure that costs less to
-            run.
+            I build the backends products{" "}
+            <em className="font-serif text-[1.15em] whitespace-nowrap text-accent">run on</em> —{" "}
+            <span className="whitespace-nowrap">multi-tenant</span> APIs, AI text and voice chat, and AWS
+            infrastructure that scales and costs less.
           </p>
 
           <h1

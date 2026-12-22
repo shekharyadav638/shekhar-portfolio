@@ -1,52 +1,10 @@
-/** Skills, grouped as on the resume. Shown as marquees + an interactive spec sheet. */
+/** Skills, grouped. Shown as an interactive spec sheet in the Stack section. */
 export const skills: { group: string; items: string[] }[] = [
-  { group: "Languages", items: ["C++", "JavaScript", "TypeScript", "SQL"] },
-  { group: "Frontend", items: ["React.js", "Next.js", "Redux"] },
-  { group: "Backend", items: ["Node.js", "Express.js", "REST APIs", "GraphQL", "Drupal"] },
-  { group: "Databases", items: ["PostgreSQL", "MySQL", "MongoDB", "Redis"] },
-  {
-    group: "Cloud & Tools",
-    items: [
-      "AWS (EC2, ECS, Fargate, Aurora, EFS, S3, SQS, SES, Serverless)",
-      "GCP",
-      "Docker",
-      "Jenkins",
-      "Linux",
-      "Git",
-    ],
-  },
-  {
-    group: "Engineering",
-    items: [
-      "Multi-tenant Systems",
-      "System Design",
-      "Async & Event-Driven Processing",
-      "Cloud Cost Optimization",
-    ],
-  },
-  {
-    group: "AI & Automation",
-    items: ["LLM integrations", "Voice agents", "AI-assisted workflows", "Developer tooling"],
-  },
-  {
-    group: "Core",
-    items: ["Data Structures & Algorithms", "DBMS", "OS", "Computer Networks"],
-  },
-];
-
-/** The two marquee rows. */
-export const marqueeRows: string[][] = [
-  ["Node.js", "TypeScript", "PostgreSQL", "React", "Next.js", "Redis", "GraphQL", "MongoDB", "C++"],
-  [
-    "AWS",
-    "Docker",
-    "System Design",
-    "LLM integrations",
-    "Voice agents",
-    "SQS",
-    "Serverless",
-    "Jenkins",
-    "CI/CD",
-    "Multi-tenant",
-  ],
+  { group: "Languages", items: ["TypeScript", "JavaScript", "SQL", "C++"] },
+  { group: "Backend", items: ["Node.js", "Express", "REST", "GraphQL"] },
+  { group: "Frontend", items: ["React", "Next.js"] },
+  { group: "Data", items: ["PostgreSQL", "MySQL", "MongoDB", "Redis"] },
+  { group: "Systems", items: ["Multi-tenancy", "Message queues", "Background jobs"] },
+  { group: "Cloud & DevOps", items: ["AWS", "Docker", "Jenkins", "Linux"] },
+  { group: "AI", items: ["RAG", "Embeddings", "Vector databases", "LLM integrations", "Voice agents"] },
 ];

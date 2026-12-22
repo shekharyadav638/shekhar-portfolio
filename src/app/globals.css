@@ -510,19 +510,6 @@ html.has-cursor textarea {
   transform: scale(0.8);
 }
 
-/* ───────────────────────────── marquee ───────────────────────────── */
-.marquee-track {
-  animation: marquee var(--marquee-dur, 50s) linear infinite;
-}
-.marquee-track[data-dir="rev"] {
-  animation-direction: reverse;
-}
-@keyframes marquee {
-  to {
-    transform: translate3d(-50%, 0, 0);
-  }
-}
-
 /* ───────────────────────────── spec sheet (skills) ───────────────────────────── */
 .spec-row {
   position: relative;
@@ -693,8 +680,5 @@ html.theme-vt::view-transition-new(root) {
   ::view-transition-group(*) {
     animation-duration: 0s !important;
     animation-delay: 0s !important;
-  }
-  .marquee-track {
-    animation: none !important;
   }
 }

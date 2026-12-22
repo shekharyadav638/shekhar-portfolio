@@ -28,7 +28,7 @@ const instrument = Instrument_Serif({
   display: "swap",
 });
 
-const description = `${profile.name} — ${profile.title} at ${profile.company} building multi-tenant SaaS backends, real-time voice & LLM platforms, and cost-efficient AWS infrastructure.`;
+const description = `${profile.name} — ${profile.title} at ${profile.company} building multi-tenant SaaS backends, RAG-powered AI, and scalable AWS infrastructure.`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -44,6 +44,7 @@ export const metadata: Metadata = {
     "TypeScript",
     "AWS",
     "Multi-tenant SaaS",
+    "RAG",
     "Delhi",
   ],
   alternates: { canonical: "/" },

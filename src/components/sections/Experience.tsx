@@ -12,11 +12,7 @@ export function Experience() {
           index="02"
           label="Experience"
           title={["Where the", { text: "systems", em: true }, "get built."]}
-          aside={
-            <p>
-              One role, a lot of ground: architecture, infrastructure, AI and the integrations in between.
-            </p>
-          }
+          aside={<p>One role across architecture, infrastructure, AI and integrations.</p>}
         />
 
         {experience.map((job) => (

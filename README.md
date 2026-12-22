@@ -46,7 +46,7 @@ All text on the site lives in typed data files. You never need to touch a compon
 | `about.ts`      | About heading, paragraphs, count-up stats                                                     |
 | `experience.ts` | Roles. Each highlight is one timeline node. Wrap words in `**double asterisks**` to bold them |
 | `projects.ts`   | Case studies. Each one becomes a card and a page at `/work/[slug]`                            |
-| `skills.ts`     | Skill groups (spec sheet) and the two marquee rows                                            |
+| `skills.ts`     | Skill groups for the Stack section                                                            |
 | `record.ts`     | Achievements, education, certifications (the section hides itself when empty)                 |
 | `navigation.ts` | Section order and labels for the nav, footer and ⌘K palette                                   |
 
@@ -75,7 +75,7 @@ chips only appear for tags that at least one project uses.
   remembers the visitor's choice. An inline boot script applies it before first paint, so there's
   no flash of the wrong theme.
 - **Reduced motion:** when a visitor prefers reduced motion, smooth scrolling, pinning, parallax,
-  the marquee, the preloader and the reveal animations are all switched off, and content shows
+  the preloader and the reveal animations are all switched off, and content shows
   immediately.
 - **Easter eggs:** ⌘K / Ctrl+K opens the command palette. ↑↑↓↓←→←→BA boosts the hero signal.
 

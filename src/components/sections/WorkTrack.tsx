@@ -173,13 +173,6 @@ function ProjectCard({ project: p, index }: { project: Project; index: number })
           →
         </span>
       </div>
-      <ul className="mt-4 flex flex-wrap gap-2" aria-label="Tags">
-        {p.tags.map((t) => (
-          <li key={t} className="label rounded-full border border-line px-2.5 py-1">
-            {t}
-          </li>
-        ))}
-      </ul>
     </Link>
   );
 }

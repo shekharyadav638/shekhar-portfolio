@@ -15,7 +15,7 @@ export const profile = {
   resume: "/Shekhar_Yadav_Resume.pdf",
   photo: { src: "/images/portrait.jpg", alt: "Portrait of Shekhar Yadav" },
   tagline:
-    "I build the backends underneath products — multi-tenant APIs, queues and real-time AI on AWS, shipped through CI/CD and built to stay up.",
+    "I build the backends products run on — multi-tenant APIs, AI text and voice chat, and AWS infrastructure that scales and costs less.",
   summary:
     "Software Developer with 2+ years of experience building and deploying production SaaS applications and backend systems.",
   socials: [
