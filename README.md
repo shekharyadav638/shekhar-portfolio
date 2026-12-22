@@ -85,12 +85,12 @@ chips only appear for tags that at least one project uses.
    [vercel.com/new](https://vercel.com/new). The framework is detected automatically, so no
    settings are needed.
 2. Add these environment variables (Project → Settings → Environment Variables):
-   - `NEXT_PUBLIC_SITE_URL` (optional): defaults to `https://shekhar.site` in `src/lib/site.ts`
+   - `NEXT_PUBLIC_SITE_URL` (optional): defaults to `https://www.shekhar.site` in `src/lib/site.ts`
    - `RESEND_API_KEY`: from [resend.com](https://resend.com)
    - `CONTACT_FROM`: an address on a domain you verified in Resend. Until you verify one,
      leave it unset; the default `onboarding@resend.dev` sender only delivers to your Resend
      account's email.
-3. Deploy. The custom domain `shekhar.site` is already configured in Vercel.
+3. Deploy. The custom domain is configured in Vercel: `www.shekhar.site` serves the site and `shekhar.site` redirects to it.
 
 ## Project structure
 
